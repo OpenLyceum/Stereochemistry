@@ -21,8 +21,20 @@ export function chiralityReadouts(model: ChiralityModel) {
     (chiral, chiralName, achiralName) => (chiral ? chiralName : achiralName),
   );
   const resultProperty = new DerivedProperty(
-    [model.completedProperty, model.isChiralProperty, strings.matchStringProperty, strings.mismatchStringProperty],
-    (completed, chiral, match, mismatch) => (completed ? (chiral ? mismatch : match) : ""),
+    [
+      model.completedProperty,
+      model.isChiralProperty,
+      model.hasAlignmentResidualProperty,
+      strings.matchStringProperty,
+      strings.matchAfterRotationStringProperty,
+      strings.mismatchStringProperty,
+    ],
+    (completed, chiral, residual, match, matchAfterRotation, mismatch) => {
+      if (!completed) {
+        return "";
+      }
+      return chiral ? mismatch : residual ? matchAfterRotation : match;
+    },
   );
   const descriptorProperty = new DerivedProperty(
     [model.descriptorProperty, model.isChiralProperty, strings.descriptorsStringProperty, strings.mesoStringProperty],

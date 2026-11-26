@@ -2,6 +2,7 @@ import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { ChartRectangle, ChartTransform, GridLineSet, LinePlot, TickLabelSet } from "scenerystack/bamboo";
 import { clamp, Range, toFixed, type Vector2 } from "scenerystack/dot";
 import { Orientation } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Circle, Node, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -112,22 +113,13 @@ export class EnergyChartNode extends Node {
     xLabel.localBoundsProperty.lazyLink(layoutAxes);
     yLabel.localBoundsProperty.lazyLink(layoutAxes);
 
-    const curveListener = (curve: Vector2[]) => {
-      if (options.expandYRange) {
-        const peak = Math.max(...curve.map(({ y }) => y));
-        const max = Math.max(options.yRange.max, Math.ceil(peak / options.yTick) * options.yTick);
-        transform.setModelYRange(new Range(options.yRange.min, max));
-      }
-      plot.setDataSet(curve);
-    };
-    options.curveProperty.link(curveListener);
     const updateMarker = () => {
       const curve = options.curveProperty.value;
       const x = options.markerXProperty.value;
       const pattern = patternProperty.value;
       const energy = options.markerEnergyProperty?.value ?? sample(curve, x);
       marker.center = transform.modelToViewXY(x, energy);
-      readout.string = pattern.replace("{{value}}", toFixed(energy, 1));
+      readout.string = StringUtils.fillIn(pattern, { value: toFixed(energy, 1) });
       readout.centerX = width / 2;
     };
     const layoutLandmarks = () => {
@@ -140,12 +132,19 @@ export class EnergyChartNode extends Node {
         text.bottom = clamp(point.y - SETTINGS.CHART_LABEL_GAP, inset + text.height, height - inset);
       }
     };
-    const markerLink = Multilink.multilink(
-      [options.curveProperty, options.markerXProperty, patternProperty],
-      updateMarker,
-    );
+    const curveListener = (curve: Vector2[]) => {
+      if (options.expandYRange) {
+        const peak = Math.max(...curve.map(({ y }) => y));
+        const max = Math.max(options.yRange.max, Math.ceil(peak / options.yTick) * options.yTick);
+        transform.setModelYRange(new Range(options.yRange.min, max));
+      }
+      plot.setDataSet(curve);
+      updateMarker();
+      layoutLandmarks();
+    };
+    options.curveProperty.link(curveListener);
+    const markerLink = Multilink.lazyMultilink([options.markerXProperty, patternProperty], updateMarker);
     options.markerEnergyProperty?.lazyLink(updateMarker);
-    options.curveProperty.link(layoutLandmarks);
     for (const { text } of landmarks) {
       text.localBoundsProperty.lazyLink(layoutLandmarks);
     }
@@ -153,7 +152,6 @@ export class EnergyChartNode extends Node {
     this.disposeChart = () => {
       markerLink.dispose();
       options.markerEnergyProperty?.unlink(updateMarker);
-      options.curveProperty.unlink(layoutLandmarks);
       for (const { text } of landmarks) {
         text.localBoundsProperty.unlink(layoutLandmarks);
       }

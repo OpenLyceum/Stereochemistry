@@ -86,3 +86,26 @@ test("plays one Challenge problem and advances using the keyboard", async ({ pag
   await expect(page.getByRole("application", { name: "3D molecule", exact: true })).toBeFocused();
   await expect(next).toBeHidden();
 });
+
+test("exposes both stereoisomer configurations and the mirror hint in the accessible display", async ({ page }) => {
+  await openScreen(page, 5);
+  await tabTo(page, page.getByRole("button", { name: /Stereoisomer relationships/ }));
+  await page.keyboard.press("Enter");
+  const configuration = /Stereocentre at atom \d+ has configuration [RS]\.|This molecule has no stereocentres\./;
+  const first = page.getByRole("application", { name: "Molecule 1", exact: true });
+  const second = page.getByRole("application", { name: "Molecule 2", exact: true });
+  await expect(first).toBeFocused();
+  await expect(first).toHaveAccessibleDescription(configuration);
+  await tabTo(page, second);
+  await expect(second).toHaveAccessibleDescription(configuration);
+
+  const mirror = page.getByText(/^Molecule 1 mirror image\./);
+  await expect(mirror).toBeHidden();
+  await tabTo(page, page.getByRole("button", { name: "Hint", exact: true }));
+  await page.keyboard.press("Enter");
+  await expect(mirror).toBeVisible();
+  await expect(mirror).toHaveText(configuration);
+  await expect(page.getByRole("button", { name: "Hide hint", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(mirror).toBeHidden();
+});

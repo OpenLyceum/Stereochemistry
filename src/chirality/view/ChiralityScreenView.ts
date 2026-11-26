@@ -105,11 +105,9 @@ export class ChiralityScreenView extends ScreenView {
       results.centerX = this.layoutBounds.centerX;
     });
     results.top = this.layoutBounds.minY + SETTINGS.VIEWERS_TOP + bounds.height;
-    model.completedProperty.lazyLink((complete) => {
-      if (complete) {
-        this.addAccessibleResponse(
-          model.isChiralProperty.value ? strings.mismatchStringProperty : strings.matchStringProperty,
-        );
+    readouts.resultProperty.lazyLink((result) => {
+      if (result) {
+        this.addAccessibleResponse(result);
       }
     });
 

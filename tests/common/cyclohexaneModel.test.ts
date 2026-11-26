@@ -39,4 +39,17 @@ describe("CyclohexaneModel", () => {
     expect(model.substituentsProperty.value).toEqual([{ carbon: 0, face: "down", group: "CH3" }]);
     model.dispose();
   });
+
+  it("reports relative configuration only for groups on different carbons", () => {
+    const model = new CyclohexaneModel();
+    model.editSubstituent({ carbon: 0, face: "up", group: "CH3" });
+    expect(model.cisTransProperty.value).toBeNull();
+    model.editSubstituent({ carbon: 0, face: "up", group: "H" });
+    model.editSubstituent({ carbon: 1, face: "up", group: "CH3" });
+    expect(model.cisTransProperty.value).toBe("trans");
+    model.startFlip();
+    model.step(2);
+    expect(model.cisTransProperty.value).toBe("trans");
+    model.dispose();
+  });
 });

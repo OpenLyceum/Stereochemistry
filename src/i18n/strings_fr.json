@@ -102,6 +102,10 @@
       "aValue": "{{group}} : valeur A de {{value}} kilojoules par mole.",
       "energyAtAngle": "{{angle}} degrés : {{energy}} kilojoules par mole.",
       "mirrorFirst": "Image miroir de la molécule 1",
+      "atStereocentre": "Le centre stéréogène de l’atome {{index}} est de configuration {{configuration}}.",
+      "noStereocentres": "Cette molécule n’a pas de centre stéréogène.",
+      "relationshipViewerHelp": "{{configurations}} {{controls}}",
+      "relationshipMirror": "{{name}}. {{configurations}}",
       "positionDescription": "Position du groupe {{group}} sur le carbone {{carbon}} : {{position}}."
     },
     "stereo": {
@@ -208,6 +212,7 @@
     "descriptors": "({{descriptors}})",
     "meso": "({{descriptors}}) — méso",
     "match": "Superposable — achirale",
+    "matchAfterRotation": "Achirale. Une rotation autour d’une liaison est nécessaire pour aligner les hydrogènes restants.",
     "mismatch": "Non superposable — chirale",
     "centreMark": "*"
   },
@@ -247,6 +252,7 @@
     "hint": "Indice",
     "hideHint": "Masquer l’indice",
     "mirrorHint": "Comparez la disposition des groupes à l’aide d’une image miroir.",
+    "equivalentEndsHint": "Si la molécule a des extrémités équivalentes, comparez les centres stéréogènes dans les deux sens de la chaîne.",
     "cipHint": "Classez les ligands selon les règles CIP. Orientez la priorité 4 vers l’arrière, puis suivez 1 → 2 → 3.",
     "energyHint": "Comparez les énergies aux angles proposés.",
     "chairHint": "Additionnez les valeurs A des substituants axiaux de chaque chaise.",

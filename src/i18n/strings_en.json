@@ -102,6 +102,10 @@
       "aValue": "{{group}}: A-value {{value}} kilojoules per mole.",
       "energyAtAngle": "{{angle}} degrees: {{energy}} kilojoules per mole.",
       "mirrorFirst": "Molecule 1 mirror image",
+      "atStereocentre": "Stereocentre at atom {{index}} has configuration {{configuration}}.",
+      "noStereocentres": "This molecule has no stereocentres.",
+      "relationshipViewerHelp": "{{configurations}} {{controls}}",
+      "relationshipMirror": "{{name}}. {{configurations}}",
       "positionDescription": "{{group}} at carbon {{carbon}} is {{position}}."
     },
     "stereo": {
@@ -208,6 +212,7 @@
     "descriptors": "({{descriptors}})",
     "meso": "({{descriptors}}) — meso",
     "match": "Superimposable — achiral",
+    "matchAfterRotation": "Achiral. A bond rotation is needed to align the remaining hydrogens.",
     "mismatch": "Not superimposable — chiral",
     "centreMark": "*"
   },
@@ -247,6 +252,7 @@
     "hint": "Hint",
     "hideHint": "Hide hint",
     "mirrorHint": "Compare the arrangements using a mirror image.",
+    "equivalentEndsHint": "If the molecule has equivalent ends, compare the stereocentres in both directions along the chain.",
     "cipHint": "Rank the ligands by the CIP rules. Turn priority 4 away, then trace 1 → 2 → 3.",
     "energyHint": "Compare the energies at the candidate angles.",
     "chairHint": "Add the A-values of the axial substituents in each chair.",

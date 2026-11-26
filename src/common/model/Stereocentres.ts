@@ -73,13 +73,15 @@ function constitutionalKeys(structure: Structure, graph: Adjacency): string[] {
   return structure.atoms.map((_, index) => key(index, []));
 }
 
+type PermutationScore = readonly [fitError: number, totalSquaredError: number];
+
 /** Try descriptor-preserving permutations within equivalent constitutional environments. */
 function matchingPermutation(
   a: Structure,
   b: Structure,
   labelsA: ConfigurationMap,
   labelsB: ConfigurationMap,
-  score?: (permutation: readonly number[]) => number,
+  score?: (permutation: readonly number[]) => PermutationScore,
 ): number[] | null {
   if (a.atoms.length !== b.atoms.length || a.bonds.length !== b.bonds.length || labelsA.size !== labelsB.size) {
     return null;
@@ -101,13 +103,13 @@ function matchingPermutation(
   const assigned = new Map<number, number>();
   const used = new Set<number>();
   let best: number[] | null = null;
-  let bestScore = Infinity;
+  let bestScore: PermutationScore = [Infinity, Infinity];
   function match(depth: number): boolean {
     const slot = slots[depth];
     if (!slot) {
       const permutation = a.atoms.map((_, index) => assigned.get(index) ?? index);
-      const value = score?.(permutation) ?? 0;
-      if (value < bestScore) {
+      const value: PermutationScore = score?.(permutation) ?? [0, 0];
+      if (value[0] < bestScore[0] || (value[0] === bestScore[0] && value[1] < bestScore[1])) {
         best = permutation;
         bestScore = value;
       }
@@ -148,7 +150,7 @@ function equivalent(a: Structure, b: Structure, labelsA: ConfigurationMap, label
 export function mirrorAtomPermutation(
   original: BuiltMolecule,
   reflected: BuiltMolecule,
-  score: (permutation: readonly number[]) => number,
+  score: (permutation: readonly number[]) => PermutationScore,
 ): number[] | null {
   return matchingPermutation(
     original.structure,

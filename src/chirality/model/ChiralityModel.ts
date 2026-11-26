@@ -1,5 +1,12 @@
 /** Couples a molecule to its reflection and compares their absolute configurations. */
-import { BooleanProperty, DerivedProperty, Multilink, NumberProperty, Property } from "scenerystack/axon";
+import {
+  BooleanProperty,
+  DerivedProperty,
+  Multilink,
+  NumberProperty,
+  Property,
+  type TReadOnlyProperty,
+} from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import { cipRanks } from "../../common/model/CipRules.js";
@@ -55,14 +62,26 @@ function comparison(built: BuiltMolecule, reflected: BuiltMolecule) {
     }
     return cached;
   };
-  const counterparts = mirrorAtomPermutation(built, reflected, (permutation) => fitPermutation(permutation).rmsd);
+  const atomResidual = (index: number, movingIndex: number, orientation: Rotation3, [tx, ty, tz]: Vec3): number => {
+    const point = orientation.apply(...positionAt(reflected.positions, movingIndex), [0, 0, 0]);
+    return distance([point[0] + tx, point[1] + ty, point[2] + tz], positionAt(built.positions, index));
+  };
+  const counterparts = mirrorAtomPermutation(built, reflected, (permutation) => {
+    const fit = fitPermutation(permutation);
+    // Break ties using the full geometry so swapping indistinguishable hydrogens
+    // does not make an otherwise exact overlap appear to have a residual.
+    const trialRotation = new Rotation3(fit.rotation);
+    const error = permutation.reduce(
+      (sum, movingIndex, index) => sum + atomResidual(index, movingIndex, trialRotation, fit.translation) ** 2,
+      0,
+    );
+    return [fit.rmsd, error];
+  });
   const fit = counterparts ? fitPermutation(counterparts) : kabschAlign(reflected.positions, built.positions, indices);
   const rotation = new Rotation3(fit.rotation);
-  const [tx, ty, tz] = fit.translation;
   const residualAtoms = built.structure.atoms.flatMap((_, index) => {
     const movingIndex = counterparts?.[index] ?? index;
-    const point = rotation.apply(...positionAt(reflected.positions, movingIndex), [0, 0, 0]);
-    const residual = distance([point[0] + tx, point[1] + ty, point[2] + tz], positionAt(built.positions, index));
+    const residual = atomResidual(index, movingIndex, rotation, fit.translation);
     return residual > SETTINGS.RESIDUAL_THRESHOLD ? [movingIndex] : [];
   });
   return { rotation, translation: fit.translation, residualAtoms, rmsd: fit.rmsd };
@@ -87,6 +106,8 @@ export class ChiralityModel implements TModel {
   public readonly originalView = new StereoViewModel(this.builtProperty.value, separatedLigandRotation);
   public readonly mirrorView = new StereoViewModel(this.reflectedProperty.value);
   public readonly alignmentRmsdProperty = new Property<number | null>(null);
+  private readonly _hasAlignmentResidualProperty = new BooleanProperty(false);
+  public readonly hasAlignmentResidualProperty: TReadOnlyProperty<boolean> = this._hasAlignmentResidualProperty;
   private fit: ReturnType<typeof comparison> | null = null;
 
   private readonly presetListener = () => {
@@ -211,12 +232,14 @@ export class ChiralityModel implements TModel {
     this.superimposeProgressProperty.reset();
     this.fit = comparison(this.builtProperty.value, this.reflectedProperty.value);
     this.alignmentRmsdProperty.value = this.fit.rmsd;
+    this._hasAlignmentResidualProperty.value = this.fit.residualAtoms.length > 0;
   }
 
   public separate(): void {
     this.fit = null;
     this.superimposeProgressProperty.reset();
     this.alignmentRmsdProperty.reset();
+    this._hasAlignmentResidualProperty.reset();
   }
 
   public step(dt: number): void {
@@ -243,6 +266,7 @@ export class ChiralityModel implements TModel {
     this.originalView.dispose();
     this.mirrorView.dispose();
     this.alignmentRmsdProperty.dispose();
+    this._hasAlignmentResidualProperty.dispose();
     this.completedProperty.dispose();
     this.superimposeProgressProperty.dispose();
     this.showStereocentresProperty.dispose();

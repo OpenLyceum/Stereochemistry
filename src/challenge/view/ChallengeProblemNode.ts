@@ -2,12 +2,13 @@
 import { DerivedProperty, Multilink, PatternStringProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
-import { HBox, Node, VBox } from "scenerystack/scenery";
+import { HBox, Node, PEER_DESCRIPTION_SIBLING, PEER_PRIMARY_SIBLING, VBox } from "scenerystack/scenery";
 import { cipRanks } from "../../common/model/CipRules.js";
 import { energyAt, energyCurve } from "../../common/model/ConformationEnergy.js";
 import { A_VALUES, chairViewRotation, slotIndex } from "../../common/model/Cyclohexane.js";
 import { mirror } from "../../common/model/MoleculeBuilder.js";
 import { type BuiltMolecule, positionAt } from "../../common/model/MoleculeGraph.js";
+import { descriptors } from "../../common/model/Stereocentres.js";
 import { StereoViewModel } from "../../common/model/StereoViewModel.js";
 import { separatedLigandRotation } from "../../common/model/separatedLigandRotation.js";
 import { normalize, subtract } from "../../common/model/structure/Geometry.js";
@@ -83,8 +84,39 @@ export class ChallengeProblemNode extends VBox {
       explanation.accessibleParagraph = label;
       hints.addChild(explanation);
     };
-    const mirrored = (built: BuiltMolecule, source: StereoViewModel, nameProperty: TReadOnlyProperty<string>) => {
-      const target = addViewer(mirror(built), nameProperty, Rotation3.IDENTITY, undefined, false);
+    const describeConfigurations = (molecule: BuiltMolecule) => {
+      const labels = descriptors(molecule);
+      return own(
+        new DerivedProperty(
+          [a11y.atStereocentreStringProperty, a11y.noStereocentresStringProperty],
+          (atStereocentre, noStereocentres) =>
+            labels.size === 0
+              ? noStereocentres
+              : [...labels]
+                  .map(([index, configuration]) =>
+                    StringUtils.fillIn(atStereocentre, { index: index + 1, configuration }),
+                  )
+                  .join(" "),
+        ),
+      );
+    };
+    const mirrored = (
+      built: BuiltMolecule,
+      source: StereoViewModel,
+      nameProperty: TReadOnlyProperty<string>,
+      describeRelationship = false,
+    ) => {
+      const reflection = mirror(built);
+      const target = addViewer(reflection, nameProperty, Rotation3.IDENTITY, undefined, false);
+      if (describeRelationship) {
+        target.viewer.tagName = "p";
+        target.viewer.innerContent = own(
+          new PatternStringProperty(a11y.relationshipMirrorStringProperty, {
+            name: nameProperty,
+            configurations: describeConfigurations(reflection),
+          }),
+        );
+      }
       own(
         Multilink.multilink([source.rotationProperty, source.zoomProperty], (rotation, zoom) => {
           target.viewModel.rotationProperty.value = rotation.reflectedAcrossX();
@@ -151,8 +183,25 @@ export class ChallengeProblemNode extends VBox {
       }
       case LEVELS.RELATIONSHIP: {
         const first = addViewer(problem.left, strings.firstModelStringProperty);
-        addViewer(problem.right, strings.secondModelStringProperty, problem.rotation);
-        mirrored(problem.left, first.viewModel, a11y.mirrorFirstStringProperty);
+        const second = addViewer(problem.right, strings.secondModelStringProperty, problem.rotation);
+        for (const [viewer, molecule] of [
+          [first.viewer, problem.left],
+          [second.viewer, problem.right],
+        ] as const) {
+          viewer.accessibleHelpText = own(
+            new PatternStringProperty(a11y.relationshipViewerHelpStringProperty, {
+              configurations: describeConfigurations(molecule),
+              controls: manager.getStereoA11yStrings().viewerHelpStringProperty,
+            }),
+          );
+          viewer.addAriaDescribedbyAssociation({
+            otherNode: viewer,
+            otherElementName: PEER_DESCRIPTION_SIBLING,
+            thisElementName: PEER_PRIMARY_SIBLING,
+          });
+        }
+        mirrored(problem.left, first.viewModel, a11y.mirrorFirstStringProperty, true);
+        describeHint(strings.equivalentEndsHintStringProperty);
         choices.children = [
           choice("identical", answerLabels.identical),
           choice("enantiomers", answerLabels.enantiomers),

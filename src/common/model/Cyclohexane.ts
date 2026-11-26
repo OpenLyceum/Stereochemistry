@@ -267,11 +267,11 @@ export function equilibrium(
   };
 }
 
-/** Report relative faces for a pair of nonhydrogen substituents. */
+/** Report relative faces for two nonhydrogen substituents on distinct ring carbons. */
 export function cisTrans(subs: readonly RingSubstituent[]): "cis" | "trans" | null {
   const groups = subs.filter(({ group }) => group !== "H");
   const [a, b] = groups;
-  return groups.length === 2 && a && b ? (a.face === b.face ? "cis" : "trans") : null;
+  return groups.length === 2 && a && b && a.carbon !== b.carbon ? (a.face === b.face ? "cis" : "trans") : null;
 }
 
 /** The same-face slots two carbons away from an axial slot, addressed by slot index. */

@@ -102,6 +102,10 @@
       "aValue": "{{group}}: valor A de {{value}} kilojulios por mol.",
       "energyAtAngle": "{{angle}} grados: {{energy}} kilojulios por mol.",
       "mirrorFirst": "Imagen especular de la molécula 1",
+      "atStereocentre": "El centro estereogénico del átomo {{index}} tiene configuración {{configuration}}.",
+      "noStereocentres": "Esta molécula no tiene centros estereogénicos.",
+      "relationshipViewerHelp": "{{configurations}} {{controls}}",
+      "relationshipMirror": "{{name}}. {{configurations}}",
       "positionDescription": "Posición del grupo {{group}} en el carbono {{carbon}}: {{position}}."
     },
     "stereo": {
@@ -208,6 +212,7 @@
     "descriptors": "({{descriptors}})",
     "meso": "({{descriptors}}) — meso",
     "match": "Superponible — aquiral",
+    "matchAfterRotation": "Aquiral. Hay que girar un enlace para alinear los hidrógenos restantes.",
     "mismatch": "No superponible — quiral",
     "centreMark": "*"
   },
@@ -247,6 +252,7 @@
     "hint": "Pista",
     "hideHint": "Ocultar pista",
     "mirrorHint": "Compara la disposición de los grupos con ayuda de una imagen especular.",
+    "equivalentEndsHint": "Si la molécula tiene extremos equivalentes, compara los centros estereogénicos en ambos sentidos de la cadena.",
     "cipHint": "Ordena los ligandos según las reglas CIP. Orienta la prioridad 4 hacia atrás y sigue 1 → 2 → 3.",
     "energyHint": "Compara las energías en los ángulos propuestos.",
     "chairHint": "Suma los valores A de los sustituyentes axiales de cada silla.",

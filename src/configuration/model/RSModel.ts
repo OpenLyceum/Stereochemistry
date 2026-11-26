@@ -77,8 +77,8 @@ export class RSModel implements TModel {
   private animation: { start: Rotation3; end: Rotation3; elapsed: number } | null = null;
   private settingRotation = false;
 
-  private readonly builtListener = () => {
-    this.centreProperty.value = this.stereocentresProperty.value[0] ?? null;
+  private readonly stereocentresListener = (centres: readonly number[]) => {
+    this.centreProperty.value = centres[0] ?? null;
     this.stereoViewModel.builtProperty.value = this.builtProperty.value;
     this.stereoViewModel.pickedAtomProperty.reset();
     this.stereoViewModel.hoveredAtomProperty.reset();
@@ -105,7 +105,7 @@ export class RSModel implements TModel {
   };
 
   public constructor() {
-    this.builtProperty.lazyLink(this.builtListener);
+    this.stereocentresProperty.lazyLink(this.stereocentresListener);
     this.centreProperty.lazyLink(this.centreListener);
     this.stereoViewModel.pickedAtomProperty.lazyLink(this.pickListener);
     this.stereoViewModel.rotationProperty.lazyLink(this.rotationListener);
@@ -136,12 +136,12 @@ export class RSModel implements TModel {
 
   public reset(): void {
     this.moleculeProperty.reset();
-    this.builtListener();
+    this.stereocentresListener(this.stereocentresProperty.value);
     this.showPrioritiesProperty.reset();
   }
 
   public dispose(): void {
-    this.builtProperty.unlink(this.builtListener);
+    this.stereocentresProperty.unlink(this.stereocentresListener);
     this.centreProperty.unlink(this.centreListener);
     this.stereoViewModel.pickedAtomProperty.unlink(this.pickListener);
     this.stereoViewModel.rotationProperty.unlink(this.rotationListener);
