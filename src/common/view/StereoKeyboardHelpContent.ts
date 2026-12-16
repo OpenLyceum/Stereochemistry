@@ -1,5 +1,6 @@
 import {
   BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
   SliderControlsKeyboardHelpSection,
@@ -10,7 +11,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 import { StereochemistryHotkeyData, VIEWER_HOTKEYS } from "../StereochemistryHotkeyData.js";
 
 export class StereoKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
-  public constructor(withNewman: boolean, withSliders = true, withCheckboxes = true) {
+  public constructor(withNewman: boolean, withSliders = true, withCheckboxes = true, withComboBox = true) {
     const a11y = StringManager.getInstance().getStereoA11yStrings();
     const viewer = new KeyboardHelpSection(
       a11y.viewerShortcutsStringProperty,
@@ -25,6 +26,7 @@ export class StereoKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
         return KeyboardHelpSectionRow.fromHotkeyData(hotkey, symbol ? { icon: new TextKeyNode(symbol) } : undefined);
       }),
     );
+    const comboBox = withComboBox ? [new ComboBoxKeyboardHelpSection()] : [];
     const sliders = withSliders ? [new SliderControlsKeyboardHelpSection()] : [];
     const projection = withNewman
       ? [
@@ -37,7 +39,7 @@ export class StereoKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
         ]
       : [];
     super(
-      [viewer],
+      [viewer, ...comboBox],
       [...projection, ...sliders, new BasicActionsKeyboardHelpSection({ withCheckboxContent: withCheckboxes })],
     );
   }

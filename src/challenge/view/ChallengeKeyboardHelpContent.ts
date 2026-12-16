@@ -3,6 +3,6 @@ import { StereoKeyboardHelpContent } from "../../common/view/StereoKeyboardHelpC
 
 export class ChallengeKeyboardHelpContent extends StereoKeyboardHelpContent {
   public constructor() {
-    super(false, false, false);
+    super(false, false, false, false);
   }
 }
