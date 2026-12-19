@@ -7,6 +7,8 @@ type LibraryId = (typeof MOLECULE_LIBRARY)[number]["id"] | (typeof CYCLOHEXANE_L
 /**
  * Library preset identifier → key under `molecules` in the locale JSON. Preset ids such as
  * `2,3-dibromobutane-RR` are not valid JS identifiers, so the JSON uses camelCase keys instead.
+ *
+ * @internal Exported so tests can check that the locale `molecules` keys match this map exactly.
  */
 export const MOLECULE_NAME_KEYS = {
   bromochlorofluoromethane: "bromochlorofluoromethane",
