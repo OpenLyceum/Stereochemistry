@@ -1,6 +1,7 @@
 import { DerivedProperty, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Range, toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, Rectangle, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
@@ -135,9 +136,10 @@ export class ConformationsScreenView extends ScreenView {
       accessibleName: a11y.angleNameStringProperty,
       pdomDependencies: [a11y.angleDescriptionStringProperty, model.newmanProperty, ...Object.values(names)],
       pdomCreateAriaValueText: (value) =>
-        a11y.angleDescriptionStringProperty.value
-          .replace("{{value}}", toFixed(value ?? 0, 0))
-          .replace("{{name}}", conformerName(namedConformation(value ?? 0, model.newmanProperty.value)).toLowerCase()),
+        StringUtils.fillIn(a11y.angleDescriptionStringProperty, {
+          value: toFixed(value ?? 0, 0),
+          name: conformerName(namedConformation(value ?? 0, model.newmanProperty.value)).toLowerCase(),
+        }),
     });
     const temperatureSlider = new HSlider(model.temperatureProperty, model.temperatureProperty.range, {
       ...STEREO_SLIDER_OPTIONS,
@@ -145,7 +147,7 @@ export class ConformationsScreenView extends ScreenView {
       accessibleName: strings.temperatureStringProperty,
       pdomDependencies: [a11y.temperatureDescriptionStringProperty],
       pdomCreateAriaValueText: (value) =>
-        a11y.temperatureDescriptionStringProperty.value.replace("{{value}}", toFixed(value ?? 0, 0)),
+        StringUtils.fillIn(a11y.temperatureDescriptionStringProperty, { value: toFixed(value ?? 0, 0) }),
     });
     const animate = stereoCheckbox(model.animatingProperty, strings.animateStringProperty);
     const populationNames = [strings.antiStringProperty, strings.gaucheStringProperty, strings.gaucheStringProperty];

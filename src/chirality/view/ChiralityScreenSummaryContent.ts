@@ -2,16 +2,17 @@
 import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { moleculeNameStringProperty } from "../../common/view/MoleculeNames.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { ChiralityModel } from "../model/ChiralityModel.js";
 
 export function chiralityReadouts(model: ChiralityModel) {
   const manager = StringManager.getInstance();
   const strings = manager.getChiralityStrings();
-  const names = manager.getMoleculeNames();
+  const names = manager.getMoleculeStrings();
   const nameProperty = DerivedProperty.deriveAny(
     [model.moleculeProperty, ...Object.values(names)],
-    () => names[`${model.moleculeProperty.value}StringProperty`].value,
+    () => moleculeNameStringProperty(model.moleculeProperty.value).value,
   );
   const countProperty = new PatternStringProperty(strings.centreCountStringProperty, {
     count: model.stereocentreCountProperty,

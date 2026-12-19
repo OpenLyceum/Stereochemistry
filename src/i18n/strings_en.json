@@ -9,134 +9,32 @@
   },
   "molecules": {
     "bromochlorofluoromethane": "Bromochlorofluoromethane",
-    "2-butanol": "2-Butanol",
-    "2-bromobutane": "2-Bromobutane",
-    "lactic-acid": "Lactic acid",
+    "butanol2": "2-Butanol",
+    "bromobutane2": "2-Bromobutane",
+    "lacticAcid": "Lactic acid",
     "alanine": "Alanine",
     "glyceraldehyde": "Glyceraldehyde",
-    "3-methylhexane": "3-Methylhexane",
-    "2,3-dibromobutane-RR": "(2R,3R)-2,3-Dibromobutane",
-    "2,3-dibromobutane-SS": "(2S,3S)-2,3-Dibromobutane",
-    "2,3-dibromobutane-meso": "meso-2,3-Dibromobutane",
+    "methylhexane3": "3-Methylhexane",
+    "dibromobutaneRR": "(2R,3R)-2,3-Dibromobutane",
+    "dibromobutaneSS": "(2S,3S)-2,3-Dibromobutane",
+    "dibromobutaneMeso": "meso-2,3-Dibromobutane",
     "threonine": "Threonine",
     "dichloromethane": "Dichloromethane",
-    "2-propanol": "2-Propanol",
-    "3-pentanol": "3-Pentanol",
+    "propanol2": "2-Propanol",
+    "pentanol3": "3-Pentanol",
     "ethane": "Ethane",
     "propane": "Propane",
     "butane": "Butane",
     "cyclohexane": "Cyclohexane",
     "methylcyclohexane": "Methylcyclohexane",
-    "tert-butylcyclohexane": "tert-Butylcyclohexane",
-    "cis-1,2-dimethylcyclohexane": "cis-1,2-dimethylcyclohexane",
-    "trans-1,2-dimethylcyclohexane": "trans-1,2-dimethylcyclohexane",
-    "cis-1,3-dimethylcyclohexane": "cis-1,3-dimethylcyclohexane",
-    "trans-1,3-dimethylcyclohexane": "trans-1,3-dimethylcyclohexane",
-    "cis-1,4-dimethylcyclohexane": "cis-1,4-dimethylcyclohexane",
-    "trans-1,4-dimethylcyclohexane": "trans-1,4-dimethylcyclohexane",
-    "cis-1-tert-butyl-4-methylcyclohexane": "cis-1-tert-butyl-4-methylcyclohexane"
-  },
-  "a11y": {
-    "chirality": {
-      "screenSummary": {
-        "playArea": "A rotatable molecule and its mirror image appear on either side of a mirror plane.",
-        "controlArea": "Choose a molecule, mark stereocentres, exchange two groups, or superimpose the mirror image.",
-        "interactionHint": "Try Superimpose to compare the two structures. Select a stereocentre to choose where to swap groups.",
-        "originalOnly": "The play area shows the original 3D molecule.",
-        "separate": "Use Separate to move the mirror image back beside the original, or select another molecule."
-      },
-      "currentDetails": "{{molecule}}. {{count}}. {{chirality}}. {{descriptors}} {{result}}",
-      "viewer": "Original molecule, 3D viewer"
-    },
-    "configuration": {
-      "screenSummary": {
-        "playArea": "A 3D molecule, a wedge–dash drawing, and an explanation of CIP priorities.",
-        "controlArea": "Choose a molecule or stereocentre, orient priority 4 away, and answer R or S.",
-        "interactionHint": "Turn priority 4 away. Follow priorities 1, 2, and 3 to decide between R and S.",
-        "noCentrePlay": "The play area shows a 3D molecule with no stereocentre.",
-        "noCentreControls": "Choose a molecule with a stereocentre to practise assigning R or S."
-      },
-      "currentDetails": "{{molecule}}. {{centre}}. {{direction}} {{feedback}}",
-      "priorityDirection": "Priority 4 is pointing away. The order 1, 2, 3 is {{direction}}.",
-      "priorityTilted": "Priority 4 is tilted or pointing toward you."
-    },
-    "conformations": {
-      "currentDetails": "{{molecule}} at {{angle}}. {{energy}}.",
-      "angleDescription": "{{value}} degrees, {{name}}",
-      "angleName": "Dihedral angle",
-      "temperatureDescription": "{{value}} kelvin",
-      "screenSummary": {
-        "playArea": "The 3D molecule, Newman projection, and curve show the same dihedral angle.",
-        "controlArea": "Choose a molecule, change the angle, animate rotation, or adjust the temperature.",
-        "interactionHint": "Start by changing the dihedral angle and follow the energy.",
-        "withPopulations": "The 3D molecule, Newman projection and energy curve track butane’s dihedral. The population display compares its three staggered conformations.",
-        "animating": "Rotation is running. Clear Animate to stop it or change the dihedral and temperature."
-      },
-      "energyDescription": "{{value}} kilojoules per mole"
-    },
-    "cyclohexane": {
-      "currentDetails": "{{preset}}. {{populations}}. {{relative}}.",
-      "flipped": "Ring flipped.",
-      "nowAxial": "Carbon {{index}}, {{group}} is now axial.",
-      "nowEquatorial": "Carbon {{index}}, {{group}} is now equatorial.",
-      "progressDescription": "{{value}} percent through the flip path",
-      "viewerHelp": "Select a ring carbon to edit its substituents. Use N or P to move between carbons and Enter or Space to select.",
-      "screenSummary": {
-        "playArea": "Cyclohexane is currently in {{geometry}}. The energy curve shows the ring flip.",
-        "controlArea": "Choose a preset, flip the ring, or edit the groups attached to a ring carbon.",
-        "interactionHint": "Start with Ring flip to see axial and equatorial positions exchange.",
-        "flipping": "Use Ring flip again to reverse the motion, or move the progress slider to inspect a geometry."
-      },
-      "inProgress": "an intermediate ring geometry"
-    },
-    "challenge": {
-      "screenSummary": {
-        "playArea": "The play area presents molecules or conformations to compare.",
-        "controlArea": "Select an answer or ask for a hint. After solving the problem, advance to the next one.",
-        "interactionHint": "Choose one of the five challenges to begin."
-      },
-      "currentDetails": "{{prompt}} {{status}} {{feedback}}",
-      "projection": "{{choice}} at {{angle}} degrees",
-      "markedCentre": "Marked stereocentre: atom {{index}}. {{controls}}",
-      "chairDetails": "{{choice}}. {{positions}}",
-      "aValue": "{{group}}: A-value {{value}} kilojoules per mole.",
-      "energyAtAngle": "{{angle}} degrees: {{energy}} kilojoules per mole.",
-      "mirrorFirst": "Molecule 1 mirror image",
-      "atStereocentre": "Stereocentre at atom {{index}} has configuration {{configuration}}.",
-      "noStereocentres": "This molecule has no stereocentres.",
-      "relationshipViewerHelp": "{{configurations}} {{controls}}",
-      "relationshipMirror": "{{name}}. {{configurations}}",
-      "positionDescription": "{{group}} at carbon {{carbon}} is {{position}}."
-    },
-    "stereo": {
-      "viewer": "3D molecule viewer",
-      "viewerHelp": "Use the arrow keys to rotate, plus or minus to zoom, N or P to move between atoms, and Enter or Space to select.",
-      "resetView": "Reset view",
-      "atom": "{{element}} {{index}}",
-      "carbon": "Carbon",
-      "hydrogen": "Hydrogen",
-      "oxygen": "Oxygen",
-      "chlorine": "Chlorine",
-      "rotate": "Rotate the molecule",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "nextAtom": "Next atom",
-      "previousAtom": "Previous atom",
-      "pickAtom": "Select the atom",
-      "newmanSmall": "Change the angle by 5 degrees",
-      "newmanLarge": "Change the angle by 60 degrees",
-      "newmanHelp": "Use left or right arrow for 5 degrees. Hold Shift for 60 degrees.",
-      "viewerShortcuts": "Molecule viewer",
-      "stereocentre": "{{element}} {{index}}, stereocentre",
-      "bromine": "Bromine",
-      "nitrogen": "Nitrogen",
-      "fluorine": "Fluorine",
-      "iodine": "Iodine"
-    }
-  },
-  "preferences": {
-    "title": "Simulation",
-    "scope": "Language, projector mode, and interactive highlights apply to all five screens."
+    "tertButylcyclohexane": "tert-Butylcyclohexane",
+    "cisDimethylcyclohexane12": "cis-1,2-dimethylcyclohexane",
+    "transDimethylcyclohexane12": "trans-1,2-dimethylcyclohexane",
+    "cisDimethylcyclohexane13": "cis-1,3-dimethylcyclohexane",
+    "transDimethylcyclohexane13": "trans-1,3-dimethylcyclohexane",
+    "cisDimethylcyclohexane14": "cis-1,4-dimethylcyclohexane",
+    "transDimethylcyclohexane14": "trans-1,4-dimethylcyclohexane",
+    "cisTertButylMethylcyclohexane14": "cis-1-tert-butyl-4-methylcyclohexane"
   },
   "stereo": {
     "molecule": "Molecule",
@@ -276,5 +174,107 @@
     "relationshipLevel": "Stereoisomer relationships",
     "newmanLevel": "Most stable Newman projection",
     "chairLevel": "More stable chair"
+  },
+  "a11y": {
+    "chirality": {
+      "screenSummary": {
+        "playArea": "A rotatable molecule and its mirror image appear on either side of a mirror plane.",
+        "controlArea": "Choose a molecule, mark stereocentres, exchange two groups, or superimpose the mirror image.",
+        "interactionHint": "Try Superimpose to compare the two structures. Select a stereocentre to choose where to swap groups.",
+        "originalOnly": "The play area shows the original 3D molecule.",
+        "separate": "Use Separate to move the mirror image back beside the original, or select another molecule."
+      },
+      "currentDetails": "{{molecule}}. {{count}}. {{chirality}}. {{descriptors}} {{result}}",
+      "viewer": "Original molecule, 3D viewer"
+    },
+    "configuration": {
+      "screenSummary": {
+        "playArea": "A 3D molecule, a wedge–dash drawing, and an explanation of CIP priorities.",
+        "controlArea": "Choose a molecule or stereocentre, orient priority 4 away, and answer R or S.",
+        "interactionHint": "Turn priority 4 away. Follow priorities 1, 2, and 3 to decide between R and S.",
+        "noCentrePlay": "The play area shows a 3D molecule with no stereocentre.",
+        "noCentreControls": "Choose a molecule with a stereocentre to practise assigning R or S."
+      },
+      "currentDetails": "{{molecule}}. {{centre}}. {{direction}} {{feedback}}",
+      "priorityDirection": "Priority 4 is pointing away. The order 1, 2, 3 is {{direction}}.",
+      "priorityTilted": "Priority 4 is tilted or pointing toward you."
+    },
+    "conformations": {
+      "currentDetails": "{{molecule}} at {{angle}}. {{energy}}.",
+      "angleDescription": "{{value}} degrees, {{name}}",
+      "angleName": "Dihedral angle",
+      "temperatureDescription": "{{value}} kelvin",
+      "screenSummary": {
+        "playArea": "The 3D molecule, Newman projection, and curve show the same dihedral angle.",
+        "controlArea": "Choose a molecule, change the angle, animate rotation, or adjust the temperature.",
+        "interactionHint": "Start by changing the dihedral angle and follow the energy.",
+        "withPopulations": "The 3D molecule, Newman projection and energy curve track butane’s dihedral. The population display compares its three staggered conformations.",
+        "animating": "Rotation is running. Clear Animate to stop it or change the dihedral and temperature."
+      },
+      "energyDescription": "{{value}} kilojoules per mole"
+    },
+    "cyclohexane": {
+      "currentDetails": "{{preset}}. {{populations}}. {{relative}}.",
+      "flipped": "Ring flipped.",
+      "nowAxial": "Carbon {{index}}, {{group}} is now axial.",
+      "nowEquatorial": "Carbon {{index}}, {{group}} is now equatorial.",
+      "progressDescription": "{{value}} percent through the flip path",
+      "viewerHelp": "Select a ring carbon to edit its substituents. Use N or P to move between carbons and Enter or Space to select.",
+      "screenSummary": {
+        "playArea": "Cyclohexane is currently in {{geometry}}. The energy curve shows the ring flip.",
+        "controlArea": "Choose a preset, flip the ring, or edit the groups attached to a ring carbon.",
+        "interactionHint": "Start with Ring flip to see axial and equatorial positions exchange.",
+        "flipping": "Use Ring flip again to reverse the motion, or move the progress slider to inspect a geometry."
+      },
+      "inProgress": "an intermediate ring geometry"
+    },
+    "challenge": {
+      "screenSummary": {
+        "playArea": "The play area presents molecules or conformations to compare.",
+        "controlArea": "Select an answer or ask for a hint. After solving the problem, advance to the next one.",
+        "interactionHint": "Choose one of the five challenges to begin."
+      },
+      "currentDetails": "{{prompt}} {{status}} {{feedback}}",
+      "projection": "{{choice}} at {{angle}} degrees",
+      "markedCentre": "Marked stereocentre: atom {{index}}. {{controls}}",
+      "chairDetails": "{{choice}}. {{positions}}",
+      "aValue": "{{group}}: A-value {{value}} kilojoules per mole.",
+      "energyAtAngle": "{{angle}} degrees: {{energy}} kilojoules per mole.",
+      "mirrorFirst": "Molecule 1 mirror image",
+      "atStereocentre": "Stereocentre at atom {{index}} has configuration {{configuration}}.",
+      "noStereocentres": "This molecule has no stereocentres.",
+      "relationshipViewerHelp": "{{configurations}} {{controls}}",
+      "relationshipMirror": "{{name}}. {{configurations}}",
+      "positionDescription": "{{group}} at carbon {{carbon}} is {{position}}."
+    },
+    "stereo": {
+      "viewer": "3D molecule viewer",
+      "viewerHelp": "Use the arrow keys to rotate, plus or minus to zoom, N or P to move between atoms, and Enter or Space to select.",
+      "resetView": "Reset view",
+      "atom": "{{element}} {{index}}",
+      "carbon": "Carbon",
+      "hydrogen": "Hydrogen",
+      "oxygen": "Oxygen",
+      "chlorine": "Chlorine",
+      "rotate": "Rotate the molecule",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "nextAtom": "Next atom",
+      "previousAtom": "Previous atom",
+      "pickAtom": "Select the atom",
+      "newmanSmall": "Change the angle by 5 degrees",
+      "newmanLarge": "Change the angle by 60 degrees",
+      "newmanHelp": "Use left or right arrow for 5 degrees. Hold Shift for 60 degrees.",
+      "viewerShortcuts": "Molecule viewer",
+      "stereocentre": "{{element}} {{index}}, stereocentre",
+      "bromine": "Bromine",
+      "nitrogen": "Nitrogen",
+      "fluorine": "Fluorine",
+      "iodine": "Iodine"
+    }
+  },
+  "preferences": {
+    "title": "Simulation",
+    "scope": "Language, projector mode, and interactive highlights apply to all five screens."
   }
 }

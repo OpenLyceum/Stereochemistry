@@ -1,6 +1,7 @@
 import { DerivedProperty, Multilink, PatternStringProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Range, toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Line, Node, type TPaint, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
@@ -179,7 +180,7 @@ export class CyclohexaneScreenView extends ScreenView {
       },
       pdomDependencies: [a11y.progressDescriptionStringProperty],
       pdomCreateAriaValueText: (value) =>
-        a11y.progressDescriptionStringProperty.value.replace("{{value}}", toFixed(100 * (value ?? 0), 0)),
+        StringUtils.fillIn(a11y.progressDescriptionStringProperty, { value: toFixed(100 * (value ?? 0), 0) }),
     });
     const bondTypes = stereoCheckbox(model.showBondTypesProperty, strings.bondTypesStringProperty);
     const diaxial = stereoCheckbox(model.showDiaxialProperty, strings.diaxialStringProperty);
@@ -224,7 +225,7 @@ export class CyclohexaneScreenView extends ScreenView {
     const selection = model.stereoViewModel.pickedAtomProperty;
     const selectedCarbonProperty = new DerivedProperty(
       [selection, strings.selectedCarbonStringProperty, strings.selectCarbonStringProperty],
-      (carbon, pattern, hint) => (carbon === null ? hint : pattern.replace("{{index}}", String(carbon + 1))),
+      (carbon, pattern, hint) => (carbon === null ? hint : StringUtils.fillIn(pattern, { index: String(carbon + 1) })),
     );
     const edit = (group: RingSubstituent["group"]) => {
       const carbon = selection.value;
@@ -268,7 +269,7 @@ export class CyclohexaneScreenView extends ScreenView {
         }
         const axial = model.ringProperty.value.axial[slotIndex(carbon, face)];
         const pattern = axial ? a11y.nowAxialStringProperty.value : a11y.nowEquatorialStringProperty.value;
-        return pattern.replace("{{group}}", label.value).replace("{{index}}", String(carbon + 1));
+        return StringUtils.fillIn(pattern, { group: label.value, index: String(carbon + 1) });
       });
       this.addAccessibleResponse([a11y.flippedStringProperty.value, ...descriptions].join(" "));
     });

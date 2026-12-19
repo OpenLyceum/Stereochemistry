@@ -1,5 +1,6 @@
 import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { moleculeNameStringProperty } from "../../common/view/MoleculeNames.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { ConformationsModel } from "../model/ConformationsModel.js";
 
@@ -7,11 +8,11 @@ export class ConformationsScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: ConformationsModel) {
     const manager = StringManager.getInstance();
     const a11y = manager.getConformationsA11yStrings();
-    const names = manager.getMoleculeNames();
+    const names = manager.getMoleculeStrings();
     const strings = manager.getStereoStrings();
     const nameProperty = new DerivedProperty(
       [model.moleculeProperty, names.ethaneStringProperty, names.propaneStringProperty, names.butaneStringProperty],
-      (molecule) => names[`${molecule}StringProperty`].value,
+      (molecule) => moleculeNameStringProperty(molecule).value,
     );
     const conformers = {
       anti: strings.antiStringProperty,

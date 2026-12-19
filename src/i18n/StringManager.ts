@@ -93,7 +93,7 @@ export class StringManager {
   }
 
   /** Display names keyed by molecule preset identifier. */
-  public getMoleculeNames() {
+  public getMoleculeStrings() {
     return stringProperties.molecules;
   }
 
@@ -140,6 +140,11 @@ export class StringManager {
   /** Accessibility strings for the Challenge screen. */
   public getChallengeA11yStrings() {
     return stringProperties.a11y.challenge;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**
