@@ -14,6 +14,7 @@ import { separatedLigandRotation } from "../../common/model/separatedLigandRotat
 import { normalize, subtract } from "../../common/model/structure/Geometry.js";
 import { Rotation3 } from "../../common/model/structure/Rotation3.js";
 import { EnergyChartNode } from "../../common/view/EnergyChartNode.js";
+import { moleculeNameStringProperty } from "../../common/view/MoleculeNames.js";
 import { NewmanProjectionNode } from "../../common/view/NewmanProjectionNode.js";
 import { stereoButton, stereoText } from "../../common/view/StereoControls.js";
 import { StereoViewerNode } from "../../common/view/StereoViewerNode.js";
@@ -210,7 +211,7 @@ export class ChallengeProblemNode extends VBox {
         break;
       }
       case LEVELS.NEWMAN: {
-        const nameProperty = manager.getMoleculeNames()[`${problem.id}StringProperty`];
+        const nameProperty = moleculeNameStringProperty(problem.id);
         for (const [index, angle] of problem.angles.entries()) {
           const projectionNameProperty = own(
             new PatternStringProperty(strings.projectionStringProperty, { number: index + 1 }),
@@ -292,7 +293,7 @@ export class ChallengeProblemNode extends VBox {
       }
       case LEVELS.CHAIR: {
         const { preset } = problem;
-        const nameProperty = manager.getMoleculeNames()[`${preset.id}StringProperty`];
+        const nameProperty = moleculeNameStringProperty(preset.id);
         visual.addChild(stereoText(nameProperty));
         const rotation = chairViewRotation();
         for (const chair of ["A", "B"] as const) {

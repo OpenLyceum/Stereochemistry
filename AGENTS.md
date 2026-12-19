@@ -30,7 +30,7 @@ Paths in the table are relative to `src/`.
 
 ## Add a library molecule
 
-Add a preset in `src/common/model/MoleculeLibrary.ts` with an identifier, heavy atoms, indexed bonds and bond orders, and optional stereocentre descriptors and reference torsions. Use the helper for its screen family. Hydrogens are expanded by the builder. For substituted chairs, specify each ring carbon, face, and substituent group. Add the same identifier to `molecules` in all three locale files and verify the built topology, stereochemistry, and any relevant energy invariants in `tests/common/`.
+Add a preset in `src/common/model/MoleculeLibrary.ts` with an identifier, heavy atoms, indexed bonds and bond orders, and optional stereocentre descriptors and reference torsions. Use the helper for its screen family. Hydrogens are expanded by the builder. For substituted chairs, specify each ring carbon, face, and substituent group. Add a camelCase key to `molecules` in all three locale files (preset ids such as `2,3-dibromobutane-RR` are not valid JS identifiers) and map the id to it in `MOLECULE_NAME_KEYS` (`src/common/view/MoleculeNames.ts`) and verify the built topology, stereochemistry, and any relevant energy invariants in `tests/common/`.
 
 ## Compliance carve-outs
 

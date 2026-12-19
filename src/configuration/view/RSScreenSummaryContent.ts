@@ -2,6 +2,7 @@
 import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { moleculeNameStringProperty } from "../../common/view/MoleculeNames.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { RSModel } from "../model/RSModel.js";
 
@@ -9,10 +10,10 @@ export function rsReadouts(model: RSModel) {
   const manager = StringManager.getInstance();
   const strings = manager.getRSStrings();
   const a11y = manager.getRSA11yStrings();
-  const names = manager.getMoleculeNames();
+  const names = manager.getMoleculeStrings();
   const nameProperty = DerivedProperty.deriveAny(
     [model.moleculeProperty, ...Object.values(names)],
-    () => names[`${model.moleculeProperty.value}StringProperty`].value,
+    () => moleculeNameStringProperty(model.moleculeProperty.value).value,
   );
   const centreTextProperty = new DerivedProperty(
     [model.centreProperty, strings.centreStringProperty, strings.noCentreStringProperty],

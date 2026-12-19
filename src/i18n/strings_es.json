@@ -9,134 +9,32 @@
   },
   "molecules": {
     "bromochlorofluoromethane": "Bromoclorofluorometano",
-    "2-butanol": "2-butanol",
-    "2-bromobutane": "2-Bromobutano",
-    "lactic-acid": "Ácido láctico",
+    "butanol2": "2-butanol",
+    "bromobutane2": "2-Bromobutano",
+    "lacticAcid": "Ácido láctico",
     "alanine": "Alanina",
     "glyceraldehyde": "Gliceraldehído",
-    "3-methylhexane": "3-Metilhexano",
-    "2,3-dibromobutane-RR": "(2R,3R)-2,3-Dibromobutano",
-    "2,3-dibromobutane-SS": "(2S,3S)-2,3-Dibromobutano",
-    "2,3-dibromobutane-meso": "meso-2,3-Dibromobutano",
+    "methylhexane3": "3-Metilhexano",
+    "dibromobutaneRR": "(2R,3R)-2,3-Dibromobutano",
+    "dibromobutaneSS": "(2S,3S)-2,3-Dibromobutano",
+    "dibromobutaneMeso": "meso-2,3-Dibromobutano",
     "threonine": "Treonina",
     "dichloromethane": "Diclorometano",
-    "2-propanol": "Propan-2-ol",
-    "3-pentanol": "Pentan-3-ol",
+    "propanol2": "Propan-2-ol",
+    "pentanol3": "Pentan-3-ol",
     "ethane": "Etano",
     "propane": "Propano",
     "butane": "Butano",
     "cyclohexane": "Ciclohexano",
     "methylcyclohexane": "Metilciclohexano",
-    "tert-butylcyclohexane": "terc-Butilciclohexano",
-    "cis-1,2-dimethylcyclohexane": "cis-1,2-dimetilciclohexano",
-    "trans-1,2-dimethylcyclohexane": "trans-1,2-dimetilciclohexano",
-    "cis-1,3-dimethylcyclohexane": "cis-1,3-dimetilciclohexano",
-    "trans-1,3-dimethylcyclohexane": "trans-1,3-dimetilciclohexano",
-    "cis-1,4-dimethylcyclohexane": "cis-1,4-dimetilciclohexano",
-    "trans-1,4-dimethylcyclohexane": "trans-1,4-dimetilciclohexano",
-    "cis-1-tert-butyl-4-methylcyclohexane": "cis-1-terc-butil-4-metilciclohexano"
-  },
-  "a11y": {
-    "chirality": {
-      "screenSummary": {
-        "playArea": "Una molécula giratoria y su imagen especular aparecen a ambos lados del plano del espejo.",
-        "controlArea": "Elige una molécula, marca sus estereocentros, intercambia dos grupos o superpón su imagen especular.",
-        "interactionHint": "Prueba Superponer para comparar las dos estructuras. Selecciona el centro donde quieras intercambiar los grupos.",
-        "originalOnly": "El área de juego muestra la molécula original en 3D.",
-        "separate": "Usa Separar para devolver la imagen especular al lado de la molécula original, o elige otra molécula."
-      },
-      "currentDetails": "{{molecule}}. {{count}}. {{chirality}}. {{descriptors}} {{result}}",
-      "viewer": "Molécula original, visor 3D"
-    },
-    "configuration": {
-      "screenSummary": {
-        "playArea": "Una molécula en 3D, un dibujo de cuñas y una explicación de las prioridades CIP.",
-        "controlArea": "Elige una molécula o un estereocentro, orienta la prioridad 4 hacia atrás y responde R o S.",
-        "interactionHint": "Orienta la prioridad 4 hacia atrás. Sigue las prioridades 1, 2 y 3 para elegir entre R y S.",
-        "noCentrePlay": "El área de juego muestra una molécula en 3D sin estereocentros.",
-        "noCentreControls": "Elige una molécula con un estereocentro para practicar la asignación R o S."
-      },
-      "currentDetails": "{{molecule}}. {{centre}}. {{direction}} {{feedback}}",
-      "priorityDirection": "La prioridad 4 apunta hacia atrás. El orden 1, 2, 3 sigue el {{direction}}.",
-      "priorityTilted": "La prioridad 4 está inclinada o apunta hacia ti."
-    },
-    "conformations": {
-      "currentDetails": "{{molecule}} a {{angle}}. {{energy}}.",
-      "angleDescription": "{{value}} grados, {{name}}",
-      "angleName": "Ángulo diedro",
-      "temperatureDescription": "{{value}} kelvin",
-      "screenSummary": {
-        "playArea": "La molécula en 3D, la proyección de Newman y la curva muestran el mismo ángulo diedro.",
-        "controlArea": "Elige una molécula, cambia el ángulo, anima la rotación o ajusta la temperatura.",
-        "interactionHint": "Empieza cambiando el ángulo diedro y observa la energía.",
-        "withPopulations": "La molécula en 3D, la proyección de Newman y la curva de energía siguen el ángulo diedro del butano. Se comparan las poblaciones de sus tres conformaciones alternadas.",
-        "animating": "La rotación está en marcha. Desmarca Animar para detenerla o modifica el ángulo diedro y la temperatura."
-      },
-      "energyDescription": "{{value}} kilojulios por mol"
-    },
-    "cyclohexane": {
-      "currentDetails": "{{preset}}. {{populations}}. {{relative}}.",
-      "flipped": "Anillo invertido.",
-      "nowAxial": "Carbono {{index}}, el grupo {{group}} está ahora en posición axial.",
-      "nowEquatorial": "Carbono {{index}}, el grupo {{group}} está ahora en posición ecuatorial.",
-      "progressDescription": "{{value}} por ciento del recorrido de inversión",
-      "viewerHelp": "Selecciona un carbono del anillo para editar sus sustituyentes. Usa N o P para recorrer los carbonos y Entrar o Espacio para seleccionar.",
-      "screenSummary": {
-        "playArea": "Conformación actual del ciclohexano: {{geometry}}. La curva de energía muestra la inversión del anillo.",
-        "controlArea": "Elige un modelo, invierte el anillo o edita los grupos unidos a un carbono del anillo.",
-        "interactionHint": "Empieza invirtiendo el anillo para ver el intercambio de las posiciones axiales y ecuatoriales.",
-        "flipping": "Vuelve a usar Inversión del anillo para invertir el movimiento, o mueve el control de progreso para examinar una geometría."
-      },
-      "inProgress": "geometría intermedia del anillo"
-    },
-    "challenge": {
-      "screenSummary": {
-        "playArea": "El área de juego muestra moléculas o conformaciones para comparar.",
-        "controlArea": "Elige una respuesta o pide una pista. Tras resolver el problema, pasa al siguiente.",
-        "interactionHint": "Elige uno de los cinco retos para empezar."
-      },
-      "currentDetails": "{{prompt}} {{status}} {{feedback}}",
-      "projection": "{{choice}} a {{angle}} grados",
-      "markedCentre": "Estereocentro marcado: átomo {{index}}. {{controls}}",
-      "chairDetails": "{{choice}}. {{positions}}",
-      "aValue": "{{group}}: valor A de {{value}} kilojulios por mol.",
-      "energyAtAngle": "{{angle}} grados: {{energy}} kilojulios por mol.",
-      "mirrorFirst": "Imagen especular de la molécula 1",
-      "atStereocentre": "El centro estereogénico del átomo {{index}} tiene configuración {{configuration}}.",
-      "noStereocentres": "Esta molécula no tiene centros estereogénicos.",
-      "relationshipViewerHelp": "{{configurations}} {{controls}}",
-      "relationshipMirror": "{{name}}. {{configurations}}",
-      "positionDescription": "Posición del grupo {{group}} en el carbono {{carbon}}: {{position}}."
-    },
-    "stereo": {
-      "viewer": "Visor molecular 3D",
-      "viewerHelp": "Usa las flechas para girar, más o menos para ampliar, N o P para recorrer los átomos y Entrar o Espacio para seleccionar.",
-      "resetView": "Restablecer vista",
-      "atom": "{{element}} {{index}}",
-      "carbon": "Carbono",
-      "hydrogen": "Hidrógeno",
-      "oxygen": "Oxígeno",
-      "chlorine": "Cloro",
-      "rotate": "Girar la molécula",
-      "zoomIn": "Acercar",
-      "zoomOut": "Alejar",
-      "nextAtom": "Átomo siguiente",
-      "previousAtom": "Átomo anterior",
-      "pickAtom": "Seleccionar el átomo",
-      "newmanSmall": "Cambiar el ángulo en 5 grados",
-      "newmanLarge": "Cambiar el ángulo en 60 grados",
-      "newmanHelp": "Usa las flechas izquierda y derecha para avanzar 5 grados. Mantén Mayús para avanzar 60 grados.",
-      "viewerShortcuts": "Visor molecular",
-      "stereocentre": "{{element}} {{index}}, estereocentro",
-      "bromine": "Bromo",
-      "nitrogen": "Nitrógeno",
-      "fluorine": "Flúor",
-      "iodine": "Yodo"
-    }
-  },
-  "preferences": {
-    "title": "Simulación",
-    "scope": "El idioma, el modo de proyección y el resaltado interactivo se aplican a las cinco pantallas."
+    "tertButylcyclohexane": "terc-Butilciclohexano",
+    "cisDimethylcyclohexane12": "cis-1,2-dimetilciclohexano",
+    "transDimethylcyclohexane12": "trans-1,2-dimetilciclohexano",
+    "cisDimethylcyclohexane13": "cis-1,3-dimetilciclohexano",
+    "transDimethylcyclohexane13": "trans-1,3-dimetilciclohexano",
+    "cisDimethylcyclohexane14": "cis-1,4-dimetilciclohexano",
+    "transDimethylcyclohexane14": "trans-1,4-dimetilciclohexano",
+    "cisTertButylMethylcyclohexane14": "cis-1-terc-butil-4-metilciclohexano"
   },
   "stereo": {
     "molecule": "Molécula",
@@ -276,5 +174,107 @@
     "relationshipLevel": "Relaciones entre estereoisómeros",
     "newmanLevel": "Proyección de Newman más estable",
     "chairLevel": "Silla más estable"
+  },
+  "a11y": {
+    "chirality": {
+      "screenSummary": {
+        "playArea": "Una molécula giratoria y su imagen especular aparecen a ambos lados del plano del espejo.",
+        "controlArea": "Elige una molécula, marca sus estereocentros, intercambia dos grupos o superpón su imagen especular.",
+        "interactionHint": "Prueba Superponer para comparar las dos estructuras. Selecciona el centro donde quieras intercambiar los grupos.",
+        "originalOnly": "El área de juego muestra la molécula original en 3D.",
+        "separate": "Usa Separar para devolver la imagen especular al lado de la molécula original, o elige otra molécula."
+      },
+      "currentDetails": "{{molecule}}. {{count}}. {{chirality}}. {{descriptors}} {{result}}",
+      "viewer": "Molécula original, visor 3D"
+    },
+    "configuration": {
+      "screenSummary": {
+        "playArea": "Una molécula en 3D, un dibujo de cuñas y una explicación de las prioridades CIP.",
+        "controlArea": "Elige una molécula o un estereocentro, orienta la prioridad 4 hacia atrás y responde R o S.",
+        "interactionHint": "Orienta la prioridad 4 hacia atrás. Sigue las prioridades 1, 2 y 3 para elegir entre R y S.",
+        "noCentrePlay": "El área de juego muestra una molécula en 3D sin estereocentros.",
+        "noCentreControls": "Elige una molécula con un estereocentro para practicar la asignación R o S."
+      },
+      "currentDetails": "{{molecule}}. {{centre}}. {{direction}} {{feedback}}",
+      "priorityDirection": "La prioridad 4 apunta hacia atrás. El orden 1, 2, 3 sigue el {{direction}}.",
+      "priorityTilted": "La prioridad 4 está inclinada o apunta hacia ti."
+    },
+    "conformations": {
+      "currentDetails": "{{molecule}} a {{angle}}. {{energy}}.",
+      "angleDescription": "{{value}} grados, {{name}}",
+      "angleName": "Ángulo diedro",
+      "temperatureDescription": "{{value}} kelvin",
+      "screenSummary": {
+        "playArea": "La molécula en 3D, la proyección de Newman y la curva muestran el mismo ángulo diedro.",
+        "controlArea": "Elige una molécula, cambia el ángulo, anima la rotación o ajusta la temperatura.",
+        "interactionHint": "Empieza cambiando el ángulo diedro y observa la energía.",
+        "withPopulations": "La molécula en 3D, la proyección de Newman y la curva de energía siguen el ángulo diedro del butano. Se comparan las poblaciones de sus tres conformaciones alternadas.",
+        "animating": "La rotación está en marcha. Desmarca Animar para detenerla o modifica el ángulo diedro y la temperatura."
+      },
+      "energyDescription": "{{value}} kilojulios por mol"
+    },
+    "cyclohexane": {
+      "currentDetails": "{{preset}}. {{populations}}. {{relative}}.",
+      "flipped": "Anillo invertido.",
+      "nowAxial": "Carbono {{index}}, el grupo {{group}} está ahora en posición axial.",
+      "nowEquatorial": "Carbono {{index}}, el grupo {{group}} está ahora en posición ecuatorial.",
+      "progressDescription": "{{value}} por ciento del recorrido de inversión",
+      "viewerHelp": "Selecciona un carbono del anillo para editar sus sustituyentes. Usa N o P para recorrer los carbonos y Entrar o Espacio para seleccionar.",
+      "screenSummary": {
+        "playArea": "Conformación actual del ciclohexano: {{geometry}}. La curva de energía muestra la inversión del anillo.",
+        "controlArea": "Elige un modelo, invierte el anillo o edita los grupos unidos a un carbono del anillo.",
+        "interactionHint": "Empieza invirtiendo el anillo para ver el intercambio de las posiciones axiales y ecuatoriales.",
+        "flipping": "Vuelve a usar Inversión del anillo para invertir el movimiento, o mueve el control de progreso para examinar una geometría."
+      },
+      "inProgress": "geometría intermedia del anillo"
+    },
+    "challenge": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra moléculas o conformaciones para comparar.",
+        "controlArea": "Elige una respuesta o pide una pista. Tras resolver el problema, pasa al siguiente.",
+        "interactionHint": "Elige uno de los cinco retos para empezar."
+      },
+      "currentDetails": "{{prompt}} {{status}} {{feedback}}",
+      "projection": "{{choice}} a {{angle}} grados",
+      "markedCentre": "Estereocentro marcado: átomo {{index}}. {{controls}}",
+      "chairDetails": "{{choice}}. {{positions}}",
+      "aValue": "{{group}}: valor A de {{value}} kilojulios por mol.",
+      "energyAtAngle": "{{angle}} grados: {{energy}} kilojulios por mol.",
+      "mirrorFirst": "Imagen especular de la molécula 1",
+      "atStereocentre": "El centro estereogénico del átomo {{index}} tiene configuración {{configuration}}.",
+      "noStereocentres": "Esta molécula no tiene centros estereogénicos.",
+      "relationshipViewerHelp": "{{configurations}} {{controls}}",
+      "relationshipMirror": "{{name}}. {{configurations}}",
+      "positionDescription": "Posición del grupo {{group}} en el carbono {{carbon}}: {{position}}."
+    },
+    "stereo": {
+      "viewer": "Visor molecular 3D",
+      "viewerHelp": "Usa las flechas para girar, más o menos para ampliar, N o P para recorrer los átomos y Entrar o Espacio para seleccionar.",
+      "resetView": "Restablecer vista",
+      "atom": "{{element}} {{index}}",
+      "carbon": "Carbono",
+      "hydrogen": "Hidrógeno",
+      "oxygen": "Oxígeno",
+      "chlorine": "Cloro",
+      "rotate": "Girar la molécula",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "nextAtom": "Átomo siguiente",
+      "previousAtom": "Átomo anterior",
+      "pickAtom": "Seleccionar el átomo",
+      "newmanSmall": "Cambiar el ángulo en 5 grados",
+      "newmanLarge": "Cambiar el ángulo en 60 grados",
+      "newmanHelp": "Usa las flechas izquierda y derecha para avanzar 5 grados. Mantén Mayús para avanzar 60 grados.",
+      "viewerShortcuts": "Visor molecular",
+      "stereocentre": "{{element}} {{index}}, estereocentro",
+      "bromine": "Bromo",
+      "nitrogen": "Nitrógeno",
+      "fluorine": "Flúor",
+      "iodine": "Yodo"
+    }
+  },
+  "preferences": {
+    "title": "Simulación",
+    "scope": "El idioma, el modo de proyección y el resaltado interactivo se aplican a las cinco pantallas."
   }
 }

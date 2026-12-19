@@ -1,6 +1,7 @@
 import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { CYCLOHEXANE_LIBRARY } from "../../common/model/MoleculeLibrary.js";
+import { moleculeNameStringProperty } from "../../common/view/MoleculeNames.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { CyclohexaneModel } from "../model/CyclohexaneModel.js";
 import { chairPopulationsProperty, relativeConfigurationProperty } from "./ChairReadouts.js";
@@ -10,17 +11,16 @@ export class CyclohexaneScreenSummaryContent extends ScreenSummaryContent {
     const manager = StringManager.getInstance();
     const a11y = manager.getCyclohexaneA11yStrings();
     const strings = manager.getStereoStrings();
-    const names = manager.getMoleculeNames();
     // All preset labels update in the same locale switch.
     const presetProperty = DerivedProperty.deriveAny(
       [
         model.presetProperty,
         strings.customStringProperty,
-        ...CYCLOHEXANE_LIBRARY.map(({ id }) => names[`${id}StringProperty`]),
+        ...CYCLOHEXANE_LIBRARY.map(({ id }) => moleculeNameStringProperty(id)),
       ],
       () => {
         const id = model.presetProperty.value;
-        return id === "custom" ? strings.customStringProperty.value : names[`${id}StringProperty`].value;
+        return id === "custom" ? strings.customStringProperty.value : moleculeNameStringProperty(id).value;
       },
     );
     const geometryProperty = new DerivedProperty(

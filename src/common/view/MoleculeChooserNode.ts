@@ -2,10 +2,10 @@ import type { Property, TReadOnlyProperty } from "scenerystack/axon";
 import { type Node, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { ComboBox, type ComboBoxItem } from "scenerystack/sun";
-import { StringManager } from "../../i18n/StringManager.js";
 import { STEREO_LAYOUT_SETTINGS as SETTINGS } from "../../StereochemistryConstants.js";
 import { CYCLOHEXANE_LIBRARY, MOLECULE_LIBRARY } from "../model/MoleculeLibrary.js";
 import { LIGHT_SURFACE_TEXT_FILL, STEREOCHEMISTRY_COMBO_BOX_OPTIONS } from "../StereochemistryButtonOptions.js";
+import { moleculeNameStringProperty } from "./MoleculeNames.js";
 
 type Entry = (typeof MOLECULE_LIBRARY)[number] | (typeof CYCLOHEXANE_LIBRARY)[number];
 type Family = Entry["family"];
@@ -18,7 +18,6 @@ export class MoleculeChooserNode<Id extends string> extends ComboBox<Id> {
     accessibleName: TReadOnlyProperty<string>,
     extraItem?: { id: Id; label: TReadOnlyProperty<string> },
   ) {
-    const names = StringManager.getInstance().getMoleculeNames();
     const format = (label: TReadOnlyProperty<string>) =>
       new Text(label, {
         fill: LIGHT_SURFACE_TEXT_FILL,
@@ -33,7 +32,7 @@ export class MoleculeChooserNode<Id extends string> extends ComboBox<Id> {
       if (value === undefined) {
         throw new Error(`Molecule chooser selection must allow ${id}`);
       }
-      const label = names[`${id}StringProperty`];
+      const label = moleculeNameStringProperty(id);
       return { value, createNode: () => format(label), accessibleName: label };
     });
     if (extraItem) {

@@ -6,6 +6,7 @@ import { DisplayState } from "../../src/common/model/structure/DisplayState.js";
 import { findPolyhedra } from "../../src/common/model/structure/Polyhedra.js";
 import { Rotation3 } from "../../src/common/model/structure/Rotation3.js";
 import { UnitCell } from "../../src/common/model/structure/UnitCell.js";
+import { MOLECULE_NAME_KEYS } from "../../src/common/view/MoleculeNames.js";
 import { MoleculeRenderer } from "../../src/common/view/MoleculeRenderer.js";
 import { StringManager } from "../../src/i18n/StringManager.js";
 import StereochemistryColors from "../../src/StereochemistryColors.js";
@@ -69,9 +70,11 @@ it("draws a built ethane molecule and picks the front carbon when both carbons o
 });
 
 it("provides a localized name property for every library preset", () => {
-  const names = StringManager.getInstance().getMoleculeNames();
-  const expected = [...MOLECULE_LIBRARY, ...CYCLOHEXANE_LIBRARY]
-    .map(({ id }) => `${id}StringProperty`)
-    .sort((a, b) => a.localeCompare(b));
+  const names = StringManager.getInstance().getMoleculeStrings();
+  const ids = [...MOLECULE_LIBRARY, ...CYCLOHEXANE_LIBRARY].map(({ id }) => id);
+  expect(Object.keys(MOLECULE_NAME_KEYS).sort((a, b) => a.localeCompare(b))).toEqual(
+    [...ids].sort((a, b) => a.localeCompare(b)),
+  );
+  const expected = ids.map((id) => `${MOLECULE_NAME_KEYS[id]}StringProperty`).sort((a, b) => a.localeCompare(b));
   expect(Object.keys(names).sort((a, b) => a.localeCompare(b))).toEqual(expected);
 });
