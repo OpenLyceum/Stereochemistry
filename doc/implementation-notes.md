@@ -1,6 +1,8 @@
-# Implementation notes
+# Stereochemistry — Implementation Notes
 
-## Layout
+Structure, invariants and design rationale for maintainers. The chemistry itself is in [model.md](model.md).
+
+## Architecture
 
 Five screens share pure chemistry/geometry modules and the Canvas molecule renderer under `src/common/`:
 
@@ -21,11 +23,21 @@ src/
   preferences/   StereochemistryPreferencesModel (empty shell ready for future preferences)
 ```
 
+Each screen model owns its state and derives everything else (stereocentres, CIP ranks, energies, populations, chair geometry) through `DerivedProperty` chains over pure functions in `src/common/model/`. Those functions take no Properties, so tests call them directly. Tuning is grouped in nested settings objects in `src/StereochemistryConstants.ts` (`CONFORMATION_ENERGY_SETTINGS`, `CYCLOHEXANE_SETTINGS`, `CHALLENGE_SETTINGS`, …). The sim declares no query parameters or preferences yet.
+
+## Key design decisions
+
+- **Renderer copied, not shared.** The MolScope renderer is vendored into `src/common/` and trimmed, so a change to MolScope does not reach this sim and vice versa. The copied MolScope settings keep their own blocks in the constants file.
+- **One projection for drawing and geometry.** The R/S arrow and CIP labels use the same orthographic transform as the renderer, so the drawn arrow always circles the drawn ligands.
+- **Default camera by search.** Chirality and R/S pick the initial view from a 24 × 12 yaw/pitch grid (`CAMERA_GRID_SETTINGS`, searched in `src/common/model/separatedLigandRotation.ts`) that maximizes the smallest projected separation between the stereocentre ligands, rather than a hand-tuned orientation per molecule.
+- **Configuration from geometry.** A preset's descriptor only tells the builder which way to place the ligands; every label the sim shows is re-derived from the built 3D coordinates (scalar triple product), and `tests/common/stereo.test.ts` checks that both prescribed configurations come back with the requested label.
+- **Challenge answers from the model.** `challengeProblems.ts` computes every expected answer with the same functions the exploration screens use, so the two cannot disagree.
+
 ## Renderer
 
 The Canvas renderer and its structure utilities came from `OpenLyceum/MolScope` at commit `6bb92af`. The port carries the rendering primitives and geometry used by the shared engine. The imported files identify their trims, including polymer path construction, symmetry parsing, cell packing, and unused types, lookups, and presets.
 
-`StereoViewerNode` adapts each screen’s `StereoViewModel` to `MoleculeRenderer`. The adapter creates ball-and-stick display state, frames the coordinates, adds selection, labels or measurements, and forwards pointer and keyboard input to the camera or atom cursor. A single orthographic transform drives both drawing and the projected coordinates used by the R/S arrow. For Chirality and R/S, the default camera searches a fixed yaw and pitch grid and maximizes the smallest projected separation between the stereocentre ligands. CIP labels continue outwards past their ligand’s projected sphere.
+`StereoViewerNode` adapts each screen’s `StereoViewModel` to `MoleculeRenderer`. The adapter creates ball-and-stick display state, frames the coordinates, adds selection, labels or measurements, and forwards pointer and keyboard input to the camera or atom cursor. A single orthographic transform drives both drawing and the projected coordinates used by the R/S arrow. CIP labels continue outwards past their ligand’s projected sphere.
 
 ## Superimpose and readouts
 
@@ -41,12 +53,9 @@ Other model/readout invariants:
 
 The problem generator (`src/challenge/model/challengeProblems.ts`) builds the choices and computes the expected answer using the shared chemistry model functions. `ChallengeModel` manages attempts, feedback, progression, and per-level best scores. `ChallengeProblemNode` reuses the same Canvas viewer, wedge–dash diagram, Newman projection, and energy chart as the exploration screens, and exposes `firstControl` and `firstPopulationChoice` for focus management. Relationship viewers link their configuration summaries via `aria-describedby` and include a descriptive paragraph on the mirror viewer; hints and Newman energy tables expose accessible paragraphs. Replacing a problem disposes its transient child subtrees (`child.disposeSubtree()`) and owned Properties/multilinks in reverse order so nothing remains linked to `ChallengeModel`. The scorecard and level controls live with `ChallengeScreenView`.
 
-## Testing and tooling
+## Testing
 
-Requires Node ≥ 26 (see `.nvmrc`).
-
-- Unit tests (`npm test`, Vitest + `happy-dom`, `tests/setup.ts`): `tests/common/` (CIP rules, stereocentres, molecule builder, conformations, cyclohexane, energy chart, renderer, model wiring), `tests/challenge/challengeModel.test.ts`, and `tests/memory-leak.test.ts` (covers all five screen models, `ChallengeProblemNode` across every level, `RoundCompletedPanel`, and shared view nodes).
-- Browser keyboard spec: `tests/browser/keyboard.spec.ts` (Playwright).
-- Architecture & dead-code checks: `npm run check:architecture` (dependency-cruiser), `npm run test:architecture` (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`), `npm run check:unused` (knip).
-- Leak soaks (run by hand, not in CI): `npm run test:soak` runs `npm run test:soak:headless` (`tests/soak/headless.soak.ts` + `tests/helpers/headlessSoak.ts`) and `npm run test:soak:browser` (`tests/soak/browser.spec.ts`).
-- Playwright fuzzing: `npm run test:fuzz` (`test:fuzz:quick`, `test:fuzz:long` via `tests/fuzz/fuzz.spec.ts`).
+- Unit tests (Vitest + `happy-dom`): `tests/common/` covers CIP ranking, stereocentre detection and R/S, the molecule builder, Newman energies and populations, cyclohexane geometry and equilibrium, the energy chart, the renderer and model wiring; `tests/challenge/challengeModel.test.ts` covers round progression and scoring.
+- `tests/memory-leak.test.ts` lists all five screen models, `ChallengeProblemNode` at every level, `RoundCompletedPanel`, and the shared view nodes (`StereoViewerNode`, the Chirality reflection viewer, `WedgeDashNode`, `NewmanProjectionNode`, `EnergyChartNode`).
+- `tests/browser/keyboard.spec.ts` (Playwright) drives each screen by keyboard: answers an R/S question, sets the dihedral to 180° and reads "anti", flips cyclohexane, plays a Challenge problem, and checks the accessible description of both stereoisomers.
+- Leak soaks (run by hand, not in CI): `npm run test:soak` runs `tests/soak/headless.soak.ts` (with `tests/helpers/headlessSoak.ts`) and `tests/soak/browser.spec.ts`.
