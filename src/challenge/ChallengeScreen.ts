@@ -14,6 +14,7 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createChallengeIcon } from "../common/StereochemistryScreenIcons.js";
+import type { StereochemistryPreferencesModel } from "../preferences/StereochemistryPreferencesModel.js";
 import StereochemistryColors from "../StereochemistryColors.js";
 import { ChallengeModel } from "./model/ChallengeModel.js";
 import { ChallengeKeyboardHelpContent } from "./view/ChallengeKeyboardHelpContent.js";
@@ -23,13 +24,13 @@ import { ChallengeScreenView } from "./view/ChallengeScreenView.js";
 type ChallengeScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class ChallengeScreen extends Screen<ChallengeModel, ChallengeScreenView> {
-  public constructor(options: ChallengeScreenOptions) {
+  public constructor(preferences: StereochemistryPreferencesModel, options: ChallengeScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new ChallengeModel(),
       // View factory — receives the model instance
       (model) =>
-        new ChallengeScreenView(model, {
+        new ChallengeScreenView(model, preferences, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<ChallengeScreenOptions, EmptySelfOptions, ScreenOptions>()(

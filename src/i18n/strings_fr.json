@@ -275,6 +275,10 @@
   },
   "preferences": {
     "title": "Simulation",
-    "scope": "La langue, le mode projecteur et le surlignage interactif s’appliquent aux cinq écrans."
+    "scope": "La langue, le mode projecteur, le surlignage interactif et le style des molécules s’appliquent aux cinq écrans.",
+    "moleculeStyle": "Style des molécules",
+    "ballAndStick": "Boules et bâtonnets",
+    "sticks": "Bâtonnets",
+    "spacefill": "Compact (sphères de van der Waals)"
   }
 }

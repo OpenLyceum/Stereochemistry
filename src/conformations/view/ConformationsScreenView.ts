@@ -17,6 +17,7 @@ import { NewmanProjectionNode } from "../../common/view/NewmanProjectionNode.js"
 import { STEREO_SLIDER_OPTIONS, stereoButton, stereoCheckbox, stereoText } from "../../common/view/StereoControls.js";
 import { StereoViewerNode } from "../../common/view/StereoViewerNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { StereochemistryPreferencesModel } from "../../preferences/StereochemistryPreferencesModel.js";
 import Colors from "../../StereochemistryColors.js";
 import {
   STEREO_LAYOUT_SETTINGS as LAYOUT,
@@ -29,7 +30,11 @@ import { ConformationsScreenSummaryContent } from "./ConformationsScreenSummaryC
 export type ConformationsScreenViewOptions = ScreenViewOptions;
 
 export class ConformationsScreenView extends ScreenView {
-  public constructor(model: ConformationsModel, providedOptions?: ConformationsScreenViewOptions) {
+  public constructor(
+    model: ConformationsModel,
+    preferences: StereochemistryPreferencesModel,
+    providedOptions?: ConformationsScreenViewOptions,
+  ) {
     super(
       optionize<ConformationsScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
         { screenSummaryContent: new ConformationsScreenSummaryContent(model) },
@@ -64,6 +69,7 @@ export class ConformationsScreenView extends ScreenView {
       model.stereoViewModel,
       new Bounds2(0, 0, LAYOUT.VIEWPORT_WIDTH, LAYOUT.VIEWPORT_HEIGHT),
       {
+        moleculeStyleProperty: preferences.moleculeStyleProperty,
         measurementsProperty: model.measurementProperty,
         measurementLabelProperty: angleText,
         measurementLabelOffsetX: SETTINGS.MEASUREMENT_LABEL_OFFSET_X,

@@ -27,35 +27,38 @@ import { RSScreen } from "./configuration/RSScreen.js";
 import { ConformationsScreen } from "./conformations/ConformationsScreen.js";
 import { CyclohexaneScreen } from "./cyclohexane/CyclohexaneScreen.js";
 import { StringManager } from "./i18n/StringManager.js";
-import "./preferences/StereochemistryPreferencesModel.js";
+import { StereochemistryPreferencesModel } from "./preferences/StereochemistryPreferencesModel.js";
 import { StereochemistryPreferencesNode } from "./preferences/StereochemistryPreferencesNode.js";
 import StereochemistryColors from "./StereochemistryColors.js";
 
 onReadyToLaunch(() => {
   const stringManager = StringManager.getInstance();
 
+  // Simulation-specific preferences; initial values come from stereochemistryQueryParameters.
+  const simPreferences = new StereochemistryPreferencesModel(Tandem.ROOT.createTandem("preferences"));
+
   const screens = [
-    new ChiralityScreen({
+    new ChiralityScreen(simPreferences, {
       name: stringManager.getScreenNames().chiralityStringProperty,
       tandem: Tandem.ROOT.createTandem("chiralityScreen"),
       backgroundColorProperty: StereochemistryColors.backgroundColorProperty,
     }),
-    new RSScreen({
+    new RSScreen(simPreferences, {
       name: stringManager.getScreenNames().configurationStringProperty,
       tandem: Tandem.ROOT.createTandem("configurationScreen"),
       backgroundColorProperty: StereochemistryColors.backgroundColorProperty,
     }),
-    new ConformationsScreen({
+    new ConformationsScreen(simPreferences, {
       name: stringManager.getScreenNames().conformationsStringProperty,
       tandem: Tandem.ROOT.createTandem("conformationsScreen"),
       backgroundColorProperty: StereochemistryColors.backgroundColorProperty,
     }),
-    new CyclohexaneScreen({
+    new CyclohexaneScreen(simPreferences, {
       name: stringManager.getScreenNames().cyclohexaneStringProperty,
       tandem: Tandem.ROOT.createTandem("cyclohexaneScreen"),
       backgroundColorProperty: StereochemistryColors.backgroundColorProperty,
     }),
-    new ChallengeScreen({
+    new ChallengeScreen(simPreferences, {
       name: stringManager.getScreenNames().challengeStringProperty,
       tandem: Tandem.ROOT.createTandem("challengeScreen"),
       backgroundColorProperty: StereochemistryColors.backgroundColorProperty,
@@ -74,7 +77,7 @@ onReadyToLaunch(() => {
       simulationOptions: {
         customPreferences: [
           {
-            createContent: () => new StereochemistryPreferencesNode(),
+            createContent: (tandem: Tandem) => new StereochemistryPreferencesNode(simPreferences, tandem),
           },
         ],
       },

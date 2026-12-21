@@ -4,6 +4,7 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createChiralityIcon } from "../common/StereochemistryScreenIcons.js";
+import type { StereochemistryPreferencesModel } from "../preferences/StereochemistryPreferencesModel.js";
 import StereochemistryColors from "../StereochemistryColors.js";
 import { ChiralityModel } from "./model/ChiralityModel.js";
 import { ChiralityKeyboardHelpContent } from "./view/ChiralityKeyboardHelpContent.js";
@@ -13,13 +14,13 @@ import { ChiralityScreenView } from "./view/ChiralityScreenView.js";
 type ChiralityScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class ChiralityScreen extends Screen<ChiralityModel, ChiralityScreenView> {
-  public constructor(options: ChiralityScreenOptions) {
+  public constructor(preferences: StereochemistryPreferencesModel, options: ChiralityScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new ChiralityModel(),
       // View factory — receives the model instance
       (model) =>
-        new ChiralityScreenView(model, {
+        new ChiralityScreenView(model, preferences, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<ChiralityScreenOptions, EmptySelfOptions, ScreenOptions>()(

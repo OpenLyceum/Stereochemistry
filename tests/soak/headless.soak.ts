@@ -17,16 +17,19 @@ import { ChiralityScreen } from "../../src/chirality/ChiralityScreen.js";
 import { RSScreen } from "../../src/configuration/RSScreen.js";
 import { ConformationsScreen } from "../../src/conformations/ConformationsScreen.js";
 import { CyclohexaneScreen } from "../../src/cyclohexane/CyclohexaneScreen.js";
+import { StereochemistryPreferencesModel } from "../../src/preferences/StereochemistryPreferencesModel.js";
 import StereochemistryColors from "../../src/StereochemistryColors.js";
 import { describeHeadlessSoak } from "../helpers/headlessSoak.js";
 
+const preferences = new StereochemistryPreferencesModel();
+
 describeHeadlessSoak({
   screens: () => [
-    new ChiralityScreen({ name: new StringProperty("Chirality"), tandem: Tandem.OPT_OUT }),
-    new RSScreen({ name: new StringProperty("R/S"), tandem: Tandem.OPT_OUT }),
-    new ConformationsScreen({ name: new StringProperty("Conformations"), tandem: Tandem.OPT_OUT }),
-    new CyclohexaneScreen({ name: new StringProperty("Cyclohexane"), tandem: Tandem.OPT_OUT }),
-    new ChallengeScreen({ name: new StringProperty("Challenge"), tandem: Tandem.OPT_OUT }),
+    new ChiralityScreen(preferences, { name: new StringProperty("Chirality"), tandem: Tandem.OPT_OUT }),
+    new RSScreen(preferences, { name: new StringProperty("R/S"), tandem: Tandem.OPT_OUT }),
+    new ConformationsScreen(preferences, { name: new StringProperty("Conformations"), tandem: Tandem.OPT_OUT }),
+    new CyclohexaneScreen(preferences, { name: new StringProperty("Cyclohexane"), tandem: Tandem.OPT_OUT }),
+    new ChallengeScreen(preferences, { name: new StringProperty("Challenge"), tandem: Tandem.OPT_OUT }),
   ],
   tracked: () => ({ StereochemistryColors }),
 });

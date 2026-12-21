@@ -24,6 +24,7 @@ import Colors from "../../StereochemistryColors.js";
 import {
   CONFORMATIONS_SCREEN_SETTINGS as ANGLE,
   STEREO_LAYOUT_SETTINGS as LAYOUT,
+  type MoleculeStyle,
   CHALLENGE_SETTINGS as SETTINGS,
 } from "../../StereochemistryConstants.js";
 import type { ChallengeModel } from "../model/ChallengeModel.js";
@@ -46,6 +47,7 @@ export class ChallengeProblemNode extends VBox {
     problem: ChallengeProblem,
     model: ChallengeModel,
     submit: (answer: ChallengeProblem["answer"]) => void,
+    moleculeStyleProperty?: TReadOnlyProperty<MoleculeStyle>,
   ) {
     const resources: { dispose: () => void }[] = [];
     const own = <T extends { dispose: () => void }>(resource: T): T => {
@@ -69,6 +71,7 @@ export class ChallengeProblemNode extends VBox {
     ) => {
       const viewModel = own(new StereoViewModel(molecule, () => initialRotation));
       const viewer = new StereoViewerNode(viewModel, bounds, {
+        ...(moleculeStyleProperty ? { moleculeStyleProperty } : {}),
         accessibleName: nameProperty,
         interactive,
         ...(centreProperty ? { labelCentreProperty: centreProperty } : {}),

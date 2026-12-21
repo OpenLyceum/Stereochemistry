@@ -12,6 +12,7 @@ import { stereoButton, stereoCheckbox, stereoText } from "../../common/view/Ster
 import { StereoViewerNode } from "../../common/view/StereoViewerNode.js";
 import { WedgeDashNode } from "../../common/view/WedgeDashNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { StereochemistryPreferencesModel } from "../../preferences/StereochemistryPreferencesModel.js";
 import Colors from "../../StereochemistryColors.js";
 import {
   STEREO_LAYOUT_SETTINGS as LAYOUT,
@@ -53,7 +54,7 @@ function priorityArrow(first: Vector2, middle: Vector2, last: Vector2): Shape | 
 }
 
 export class RSScreenView extends ScreenView {
-  public constructor(model: RSModel, options?: ScreenViewOptions) {
+  public constructor(model: RSModel, preferences: StereochemistryPreferencesModel, options?: ScreenViewOptions) {
     const readouts = rsReadouts(model);
     super({ ...options, screenSummaryContent: new RSScreenSummaryContent(model, readouts) });
     const manager = StringManager.getInstance();
@@ -62,6 +63,7 @@ export class RSScreenView extends ScreenView {
     const bounds = new Bounds2(0, 0, SETTINGS.VIEWPORT_WIDTH, SETTINGS.VIEWPORT_HEIGHT);
     const stereo = model.stereoViewModel;
     const viewer = new StereoViewerNode(stereo, bounds, {
+      moleculeStyleProperty: preferences.moleculeStyleProperty,
       labelCentreProperty: model.centreProperty,
       canPick: (index) => model.stereocentresProperty.value.includes(index),
       appearanceDependencies: [model.cipProperty, model.showPrioritiesProperty, ...PRIORITY_COLORS],

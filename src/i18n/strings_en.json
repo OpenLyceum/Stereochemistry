@@ -275,6 +275,10 @@
   },
   "preferences": {
     "title": "Simulation",
-    "scope": "Language, projector mode, and interactive highlights apply to all five screens."
+    "scope": "Language, projector mode, interactive highlights, and the molecule style apply to all five screens.",
+    "moleculeStyle": "Molecule style",
+    "ballAndStick": "Ball and stick",
+    "sticks": "Sticks",
+    "spacefill": "Space-filling"
   }
 }

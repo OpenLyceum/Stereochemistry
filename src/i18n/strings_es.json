@@ -275,6 +275,10 @@
   },
   "preferences": {
     "title": "Simulación",
-    "scope": "El idioma, el modo de proyección y el resaltado interactivo se aplican a las cinco pantallas."
+    "scope": "El idioma, el modo de proyección, el resaltado interactivo y el estilo de las moléculas se aplican a las cinco pantallas.",
+    "moleculeStyle": "Estilo de las moléculas",
+    "ballAndStick": "Bolas y varillas",
+    "sticks": "Varillas",
+    "spacefill": "Compacto (esferas de van der Waals)"
   }
 }

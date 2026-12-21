@@ -18,6 +18,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 import StereochemistryColors from "../../StereochemistryColors.js";
 import {
   MOLECULE_RENDERER_APPEARANCE_SETTINGS,
+  type MoleculeStyle,
   STEREO_VIEWER_SETTINGS as SETTINGS,
 } from "../../StereochemistryConstants.js";
 import { type BuiltMolecule, positionAt } from "../model/MoleculeGraph.js";
@@ -31,6 +32,7 @@ import { VIEWER_HOTKEYS } from "../StereochemistryHotkeyData.js";
 import { MoleculeRenderer } from "./MoleculeRenderer.js";
 
 type StereoViewerOptions = {
+  moleculeStyleProperty?: TReadOnlyProperty<MoleculeStyle>;
   labelCentreProperty?: TReadOnlyProperty<number | null>;
   measurementsProperty?: TReadOnlyProperty<readonly Measurement[]>;
   measurementLabelOffsetX?: number;
@@ -97,6 +99,12 @@ class StereoCanvasNode extends CanvasNode {
     // DisplayState initializes CPK colors through applyColorScheme.
     const state = new DisplayState(structure);
     state.applyStyle("ballAndStick");
+    // Frame at ball-and-stick size so a style change does not rezoom.
+    const { center, radius } = framing(built, this.options, state);
+    const style = this.options.moleculeStyleProperty?.value ?? "ballAndStick";
+    if (style !== "ballAndStick") {
+      state.applyStyle(style);
+    }
     for (const [index, label] of model.labelsProperty.value) {
       state.labels[index] = label;
     }
@@ -111,7 +119,6 @@ class StereoCanvasNode extends CanvasNode {
       state.selected[index] = 1;
     }
 
-    const { center, radius } = framing(built, this.options, state);
     const { width, height, minX, minY } = this.canvasBounds;
     const text = StereochemistryColors.textColorProperty.value.toCSS();
     const { options } = this;
@@ -209,6 +216,7 @@ export class StereoViewerNode extends Node {
       invalidate,
     );
     const appearanceDependencies = [
+      options.moleculeStyleProperty,
       options.labelCentreProperty,
       options.measurementsProperty,
       options.measurementLabelProperty,

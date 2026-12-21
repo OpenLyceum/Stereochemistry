@@ -14,6 +14,7 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createCyclohexaneIcon } from "../common/StereochemistryScreenIcons.js";
+import type { StereochemistryPreferencesModel } from "../preferences/StereochemistryPreferencesModel.js";
 import StereochemistryColors from "../StereochemistryColors.js";
 import { CyclohexaneModel } from "./model/CyclohexaneModel.js";
 import { CyclohexaneKeyboardHelpContent } from "./view/CyclohexaneKeyboardHelpContent.js";
@@ -23,13 +24,13 @@ import { CyclohexaneScreenView } from "./view/CyclohexaneScreenView.js";
 type CyclohexaneScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class CyclohexaneScreen extends Screen<CyclohexaneModel, CyclohexaneScreenView> {
-  public constructor(options: CyclohexaneScreenOptions) {
+  public constructor(preferences: StereochemistryPreferencesModel, options: CyclohexaneScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new CyclohexaneModel(),
       // View factory — receives the model instance
       (model) =>
-        new CyclohexaneScreenView(model, {
+        new CyclohexaneScreenView(model, preferences, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<CyclohexaneScreenOptions, EmptySelfOptions, ScreenOptions>()(

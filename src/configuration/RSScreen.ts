@@ -4,6 +4,8 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createRSIcon } from "../common/StereochemistryScreenIcons.js";
+import type { StereochemistryPreferencesModel } from "../preferences/StereochemistryPreferencesModel.js";
+import stereochemistryQueryParameters from "../preferences/stereochemistryQueryParameters.js";
 import StereochemistryColors from "../StereochemistryColors.js";
 import { RSModel } from "./model/RSModel.js";
 import { RSKeyboardHelpContent } from "./view/RSKeyboardHelpContent.js";
@@ -13,13 +15,13 @@ import { RSScreenView } from "./view/RSScreenView.js";
 type RSScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class RSScreen extends Screen<RSModel, RSScreenView> {
-  public constructor(options: RSScreenOptions) {
+  public constructor(preferences: StereochemistryPreferencesModel, options: RSScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
-      () => new RSModel(),
+      () => new RSModel(stereochemistryQueryParameters.showPriorities),
       // View factory — receives the model instance
       (model) =>
-        new RSScreenView(model, {
+        new RSScreenView(model, preferences, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<RSScreenOptions, EmptySelfOptions, ScreenOptions>()(

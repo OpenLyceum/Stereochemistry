@@ -34,7 +34,7 @@ export class RSModel implements TModel {
     findStereocentres(structure, positions),
   );
   public readonly centreProperty = new Property<number | null>(this.stereocentresProperty.value[0] ?? null);
-  public readonly showPrioritiesProperty = new BooleanProperty(true);
+  public readonly showPrioritiesProperty: BooleanProperty;
   public readonly answerProperty = new Property<Answer | null>(null);
   public readonly stereoViewModel = new StereoViewModel(this.builtProperty.value, separatedLigandRotation);
   private readonly selectionProperty = new DerivedProperty(
@@ -104,7 +104,12 @@ export class RSModel implements TModel {
     }
   };
 
-  public constructor() {
+  /**
+   * @param showPriorities - whether CIP priorities start shown, and return on Reset All
+   *   (the `showPriorities` query parameter in the running sim)
+   */
+  public constructor(showPriorities = true) {
+    this.showPrioritiesProperty = new BooleanProperty(showPriorities);
     this.stereocentresProperty.lazyLink(this.stereocentresListener);
     this.centreProperty.lazyLink(this.centreListener);
     this.stereoViewModel.pickedAtomProperty.lazyLink(this.pickListener);

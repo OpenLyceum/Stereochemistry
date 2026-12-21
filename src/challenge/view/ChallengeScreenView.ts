@@ -7,6 +7,7 @@ import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/StereochemistryButto
 import { StereochemistryPanel } from "../../common/StereochemistryPanel.js";
 import { stereoButton, stereoText } from "../../common/view/StereoControls.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { StereochemistryPreferencesModel } from "../../preferences/StereochemistryPreferencesModel.js";
 import Colors from "../../StereochemistryColors.js";
 import {
   STEREO_LAYOUT_SETTINGS as LAYOUT,
@@ -21,7 +22,7 @@ import { challengeReadouts, levelLabels } from "./challengeReadouts.js";
 import { RoundCompletedPanel } from "./RoundCompletedPanel.js";
 
 export class ChallengeScreenView extends ScreenView {
-  public constructor(model: ChallengeModel, options?: ScreenViewOptions) {
+  public constructor(model: ChallengeModel, preferences: StereochemistryPreferencesModel, options?: ScreenViewOptions) {
     const manager = StringManager.getInstance();
     const strings = manager.getChallengeStrings();
     const readouts = challengeReadouts(model);
@@ -148,7 +149,9 @@ export class ChallengeScreenView extends ScreenView {
         problemArea.removeChild(activeProblem);
         activeProblem.dispose();
       }
-      activeProblem = problem ? new ChallengeProblemNode(problem, model, answer) : null;
+      activeProblem = problem
+        ? new ChallengeProblemNode(problem, model, answer, preferences.moleculeStyleProperty)
+        : null;
       if (activeProblem) {
         problemArea.addChild(activeProblem);
         alignProblem();

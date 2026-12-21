@@ -14,6 +14,7 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createConformationsIcon } from "../common/StereochemistryScreenIcons.js";
+import type { StereochemistryPreferencesModel } from "../preferences/StereochemistryPreferencesModel.js";
 import StereochemistryColors from "../StereochemistryColors.js";
 import { ConformationsModel } from "./model/ConformationsModel.js";
 import { ConformationsKeyboardHelpContent } from "./view/ConformationsKeyboardHelpContent.js";
@@ -23,13 +24,13 @@ import { ConformationsScreenView } from "./view/ConformationsScreenView.js";
 type ConformationsScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class ConformationsScreen extends Screen<ConformationsModel, ConformationsScreenView> {
-  public constructor(options: ConformationsScreenOptions) {
+  public constructor(preferences: StereochemistryPreferencesModel, options: ConformationsScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new ConformationsModel(),
       // View factory — receives the model instance
       (model) =>
-        new ConformationsScreenView(model, {
+        new ConformationsScreenView(model, preferences, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<ConformationsScreenOptions, EmptySelfOptions, ScreenOptions>()(

@@ -10,6 +10,7 @@ import { MoleculeChooserNode } from "../../common/view/MoleculeChooserNode.js";
 import { stereoButton, stereoCheckbox, stereoText } from "../../common/view/StereoControls.js";
 import { StereoViewerNode } from "../../common/view/StereoViewerNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { StereochemistryPreferencesModel } from "../../preferences/StereochemistryPreferencesModel.js";
 import Colors from "../../StereochemistryColors.js";
 import {
   STEREO_LAYOUT_SETTINGS as LAYOUT,
@@ -20,7 +21,7 @@ import type { ChiralityModel } from "../model/ChiralityModel.js";
 import { ChiralityScreenSummaryContent, chiralityReadouts } from "./ChiralityScreenSummaryContent.js";
 
 export class ChiralityScreenView extends ScreenView {
-  public constructor(model: ChiralityModel, options?: ScreenViewOptions) {
+  public constructor(model: ChiralityModel, preferences: StereochemistryPreferencesModel, options?: ScreenViewOptions) {
     const readouts = chiralityReadouts(model);
     super({ ...options, screenSummaryContent: new ChiralityScreenSummaryContent(model, readouts) });
 
@@ -30,11 +31,13 @@ export class ChiralityScreenView extends ScreenView {
     const a11y = manager.getChiralityA11yStrings();
     const bounds = new Bounds2(0, 0, SETTINGS.VIEWPORT_WIDTH, SETTINGS.VIEWPORT_HEIGHT);
     const original = new StereoViewerNode(model.originalView, bounds, {
+      moleculeStyleProperty: preferences.moleculeStyleProperty,
       accessibleName: a11y.viewerStringProperty,
       canPick: (index) => model.descriptorProperty.value.has(index),
       center: () => [0, 0, 0],
     });
     const mirror = new StereoViewerNode(model.mirrorView, bounds, {
+      moleculeStyleProperty: preferences.moleculeStyleProperty,
       interactive: false,
       center: () => [0, 0, 0],
       fitMolecule: () => model.builtProperty.value,

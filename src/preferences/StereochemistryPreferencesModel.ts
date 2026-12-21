@@ -2,33 +2,34 @@
  * StereochemistryPreferencesModel.ts
  *
  * Model for the simulation-specific preferences shown in Preferences →
- * Simulation. Keep this empty shell until the sim needs real preferences; the
- * screen keeps the wiring ready for future preferences.
+ * Simulation. Each preference Property takes its initial value from the
+ * corresponding query parameter in stereochemistryQueryParameters.
+ *
+ * The sim's one preference is the display style shared by every 3D molecule
+ * viewer. The `showPriorities` query parameter is startup-only and is read by
+ * RSScreen instead.
  */
+import { StringUnionProperty } from "scenerystack/axon";
+import type { Tandem } from "scenerystack/tandem";
+import { MOLECULE_STYLES, type MoleculeStyle } from "../StereochemistryConstants.js";
 import StereochemistryNamespace from "../StereochemistryNamespace.js";
-import "./stereochemistryQueryParameters.js";
+import stereochemistryQueryParameters from "./stereochemistryQueryParameters.js";
 
-class StereochemistryPreferencesModel {
-  // Pattern for a preference (skill: scenerystack-preferences). Every preference is
-  // one chain: query parameter → Property here → label in every strings_*.json →
-  // control in StereochemistryPreferencesNode → reset() below.
-  //
-  //   import { BooleanProperty } from "scenerystack/axon";
-  //   import stereochemistryQueryParameters from "./stereochemistryQueryParameters.js"; // replaces the bare import
-  //
-  //   public readonly showGridProperty: BooleanProperty;
-  //
-  //   // in a constructor that accepts a tandem:
-  //   this.showGridProperty = new BooleanProperty(
-  //     stereochemistryQueryParameters.showGrid,
-  //     tandem ? { tandem: tandem.createTandem("showGridProperty") } : undefined,
-  //   );
-  //
-  //   // in reset():
-  //   this.showGridProperty.reset();
+export class StereochemistryPreferencesModel {
+  /** How every molecule viewer draws atoms and bonds. */
+  public readonly moleculeStyleProperty: StringUnionProperty<MoleculeStyle>;
+
+  public constructor(tandem?: Tandem) {
+    const initialStyle =
+      MOLECULE_STYLES.find((style) => style === stereochemistryQueryParameters.moleculeStyle) ?? "ballAndStick";
+    this.moleculeStyleProperty = new StringUnionProperty<MoleculeStyle>(initialStyle, {
+      validValues: MOLECULE_STYLES,
+      ...(tandem && { tandem: tandem.createTandem("moleculeStyleProperty") }),
+    });
+  }
 
   public reset(): void {
-    // No sim-specific preferences yet.
+    this.moleculeStyleProperty.reset();
   }
 }
 

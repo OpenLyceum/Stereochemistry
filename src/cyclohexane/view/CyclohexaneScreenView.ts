@@ -18,6 +18,7 @@ import { MoleculeChooserNode } from "../../common/view/MoleculeChooserNode.js";
 import { STEREO_SLIDER_OPTIONS, stereoButton, stereoCheckbox, stereoText } from "../../common/view/StereoControls.js";
 import { StereoViewerNode } from "../../common/view/StereoViewerNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { StereochemistryPreferencesModel } from "../../preferences/StereochemistryPreferencesModel.js";
 import Colors from "../../StereochemistryColors.js";
 import {
   STEREO_LAYOUT_SETTINGS as LAYOUT,
@@ -35,7 +36,11 @@ type Group = Exclude<RingSubstituent["group"], "H">;
 type Face = RingSubstituent["face"];
 
 export class CyclohexaneScreenView extends ScreenView {
-  public constructor(model: CyclohexaneModel, providedOptions?: CyclohexaneScreenViewOptions) {
+  public constructor(
+    model: CyclohexaneModel,
+    preferences: StereochemistryPreferencesModel,
+    providedOptions?: CyclohexaneScreenViewOptions,
+  ) {
     super(
       optionize<CyclohexaneScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
         { screenSummaryContent: new CyclohexaneScreenSummaryContent(model) },
@@ -71,6 +76,7 @@ export class CyclohexaneScreenView extends ScreenView {
       model.stereoViewModel,
       new Bounds2(0, 0, LAYOUT.CHAIR_VIEWPORT_WIDTH, SETTINGS.VIEWPORT_HEIGHT),
       {
+        moleculeStyleProperty: preferences.moleculeStyleProperty,
         helpText: a11y.viewerHelpStringProperty,
         canPick: (index) => index < RING.RING_SIZE,
         appearanceDependencies: [model.showBondTypesProperty],

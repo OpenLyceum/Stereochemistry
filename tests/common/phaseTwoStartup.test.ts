@@ -7,6 +7,7 @@ import { ConformationsScreenView } from "../../src/conformations/view/Conformati
 import { CyclohexaneModel } from "../../src/cyclohexane/model/CyclohexaneModel.js";
 import { CyclohexaneKeyboardHelpContent } from "../../src/cyclohexane/view/CyclohexaneKeyboardHelpContent.js";
 import { CyclohexaneScreenView } from "../../src/cyclohexane/view/CyclohexaneScreenView.js";
+import { StereochemistryPreferencesModel } from "../../src/preferences/StereochemistryPreferencesModel.js";
 
 function hasText(node: Node, value: string): boolean {
   return (node instanceof Text && node.string === value) || node.children.some((child) => hasText(child, value));
@@ -17,8 +18,9 @@ describe("P2 screens", () => {
     enableAssert();
     const conformations = new ConformationsModel();
     const cyclohexane = new CyclohexaneModel();
-    const conformationsView = new ConformationsScreenView(conformations);
-    const cyclohexaneView = new CyclohexaneScreenView(cyclohexane);
+    const preferences = new StereochemistryPreferencesModel();
+    const conformationsView = new ConformationsScreenView(conformations, preferences);
+    const cyclohexaneView = new CyclohexaneScreenView(cyclohexane, preferences);
     const node = new Node({ children: [conformationsView, cyclohexaneView] });
     const display = new Display(node, { width: 1024, height: 618, listenToOnlyElement: true });
     document.body.appendChild(display.domElement);

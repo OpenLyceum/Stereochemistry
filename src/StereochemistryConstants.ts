@@ -228,6 +228,10 @@ StereochemistryNamespace.register("StereochemistryConstants", {
   UNIT_CELL_NUMERICS,
 });
 
+/** Molecule display styles offered in Preferences → Simulation (DisplayState style names). */
+export const MOLECULE_STYLES = ["ballAndStick", "sticks", "spacefill"] as const;
+export type MoleculeStyle = (typeof MOLECULE_STYLES)[number];
+
 export const STEREO_VIEWER_SETTINGS = {
   DEFAULT_ZOOM: 0.9,
   MIN_ZOOM: 0.35,

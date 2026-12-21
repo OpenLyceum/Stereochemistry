@@ -11,6 +11,7 @@ Explore chirality, assign R/S configurations with CIP priorities, and relate New
 - **Conformations** links Newman projections and molecular rotation to energy and populations.
 - **Cyclohexane** follows chair flips and the effects of axial and equatorial substitution.
 - **Challenge** offers five scored practice rounds with hints and keyboard-accessible feedback.
+- Shareable links: `?moleculeStyle=spacefill` (also in Preferences → Simulation) switches every viewer between ball-and-stick, sticks and space-filling; `?showPriorities=false` starts the R/S screen with CIP priorities hidden
 - English, Spanish, and French localization
 - Default and projector color profiles
 - Progressive Web App (installable, offline-capable)
