@@ -172,14 +172,40 @@ function placeRingSubstituents(
   return { axial, slotAtoms };
 }
 
-function placeBranchSubstituents(expanded: ExpandedRing, positions: Float64Array, graph: Adjacency): Int32Array {
+/**
+ * An isopropyl hydrogen faces the ring when it is anti to the other group on the ring
+ * carbon. Returns that group's atom, or undefined when `centre` is not an isopropyl root.
+ */
+function isopropylReference(
+  graph: Adjacency,
+  children: Adjacency[number],
+  centre: number,
+  ringCarbon: number,
+  heavyCount: number,
+): number | undefined {
+  const isRoot = ringCarbon >= 0 && ringCarbon < RING_SIZE;
+  if (!isRoot || children.filter(({ index }) => index < heavyCount).length !== 2) {
+    return undefined;
+  }
+  return graph[ringCarbon]?.find(({ index }) => index >= RING_SIZE && index !== centre)?.index;
+}
+
+function placeBranchSubstituents(
+  { expanded, heavyCount }: ReturnType<typeof topology>,
+  positions: Float64Array,
+  graph: Adjacency,
+): Int32Array {
   const parentOf = new Int32Array(graph.length).fill(-1);
   const at = (index: number): Vec3 => positionAt(positions, index);
   // Preserve the six ring positions and both first substituent positions at each carbon.
   const queue = [0];
   const seen = new Set(queue);
   for (const centre of queue) {
-    for (const [slot, { index }] of (graph[centre] ?? []).filter((edge) => !seen.has(edge.index)).entries()) {
+    const children = (graph[centre] ?? []).filter((edge) => !seen.has(edge.index));
+    const opposite = isopropylReference(graph, children, centre, parentOf[centre] ?? -1, heavyCount);
+    // The two methyl groups precede the hydrogen in the child order.
+    const offsets = opposite === undefined ? [0, 1, -1] : [1, -1, 0];
+    for (const [slot, { index }] of children.entries()) {
       seen.add(index);
       parentOf[index] = centre;
       queue.push(index);
@@ -187,7 +213,7 @@ function placeBranchSubstituents(expanded: ExpandedRing, positions: Float64Array
         const atom = expanded.atoms[centre];
         const child = expanded.atoms[index];
         const parent = parentOf[centre] ?? -1;
-        const grandparent = parent < RING_SIZE ? wrapCarbon(parent - 1) : (parentOf[parent] ?? -1);
+        const grandparent = opposite ?? (parent < RING_SIZE ? wrapCarbon(parent - 1) : (parentOf[parent] ?? -1));
         if (!(atom && child)) {
           throw new Error("Missing substituent branch atom");
         }
@@ -199,7 +225,7 @@ function placeBranchSubstituents(expanded: ExpandedRing, positions: Float64Array
             at(centre),
             bondLength(atom, child, 1),
             TETRAHEDRAL_ANGLE,
-            STAGGERED_TORSION + ([0, 1, -1][slot] ?? 0) * TETRAHEDRAL_SPACING,
+            STAGGERED_TORSION + (offsets[slot] ?? 0) * TETRAHEDRAL_SPACING,
           ),
           3 * index,
         );
@@ -221,7 +247,7 @@ export function buildCyclohexane(subs: readonly RingSubstituent[], s: number): R
     positions.set(point, 3 * carbon);
   }
   const slots = placeRingSubstituents(ring, positions, graph, composition);
-  const parentOf = placeBranchSubstituents(expanded, positions, graph);
+  const parentOf = placeBranchSubstituents(composition, positions, graph);
   return { ...assembleMolecule("cyclohexane", expanded, positions, heavyCount, parentOf), ...slots };
 }
 

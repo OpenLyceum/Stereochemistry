@@ -7,11 +7,13 @@ import {
   diaxialPartners,
   equilibrium,
   ringEnergy,
+  slotIndex,
 } from "../../src/common/model/Cyclohexane.js";
-import { positionAt } from "../../src/common/model/MoleculeGraph.js";
+import { adjacency, positionAt } from "../../src/common/model/MoleculeGraph.js";
 import { CYCLOHEXANE_LIBRARY } from "../../src/common/model/MoleculeLibrary.js";
-import { distance } from "../../src/common/model/structure/Geometry.js";
+import { dihedral, distance } from "../../src/common/model/structure/Geometry.js";
 import { angle } from "./geometryHelpers.js";
+import { required } from "./required.js";
 
 function substitutions(id: string) {
   const preset = CYCLOHEXANE_LIBRARY.find((entry) => entry.id === id);
@@ -84,6 +86,23 @@ describe("cyclohexane", () => {
     expect(built.structure.atoms.filter(({ element }) => element.symbol === "Cl")).toHaveLength(1);
     expect(built.structure.atoms.filter(({ element }) => element.symbol === "O")).toHaveLength(1);
     expect(built.axial).toHaveLength(12);
+  });
+
+  it("turns the isopropyl hydrogen toward the ring on every carbon", () => {
+    for (let carbon = 0; carbon < 6; carbon++) {
+      for (const face of ["up", "down"] as const) {
+        for (const s of [0, 1]) {
+          const { structure, positions, slotAtoms } = buildCyclohexane([{ carbon, face, group: "CH(CH3)2" }], s);
+          const at = (index: number) => positionAt(positions, index);
+          const root = required(slotAtoms[slotIndex(carbon, face)]);
+          const other = required(slotAtoms[slotIndex(carbon, face === "up" ? "down" : "up")]);
+          const hydrogen = required(
+            adjacency(structure)[root]?.find(({ index }) => structure.atoms[index]?.element.symbol === "H"),
+          ).index;
+          expect(Math.abs(dihedral(at(other), at(carbon), at(root), at(hydrogen)))).toBeCloseTo(180, 6);
+        }
+      }
+    }
   });
 
   it("predicts the methyl and tert-butyl equatorial populations", () => {
