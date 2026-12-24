@@ -35,8 +35,9 @@ const stereochemistryQueryParameters = QueryStringMachine.getAll({
   },
 
   /**
-   * Whether the R/S screen starts with the CIP priority numbers (1–4) shown on
-   * the selected stereocentre's ligands, and returns to that on Reset All. On
+   * Whether the R/S screen starts with the CIP priorities shown (the numbers 1–4
+   * on the ligands, the direction arrow and text, and the CIP priorities panel),
+   * and returns to that on Reset All. On
    * by default. Set it to false for practice or assessment, so students rank
    * the groups themselves before checking with the Show priorities checkbox.
    * Startup-only: the checkbox still toggles it live.

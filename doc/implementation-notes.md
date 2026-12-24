@@ -20,10 +20,11 @@ src/
   cyclohexane/   CyclohexaneModel, CyclohexaneScreenView, ChairReadouts, …
   challenge/     ChallengeModel, challengeProblems, ChallengeProblemNode, ChallengeScreenView,
                  RoundCompletedPanel, challengeReadouts, …
-  preferences/   StereochemistryPreferencesModel (empty shell ready for future preferences)
+  preferences/   StereochemistryPreferencesModel (molecule style), StereochemistryPreferencesNode,
+                 stereochemistryQueryParameters
 ```
 
-Each screen model owns its state and derives everything else (stereocentres, CIP ranks, energies, populations, chair geometry) through `DerivedProperty` chains over pure functions in `src/common/model/`. Those functions take no Properties, so tests call them directly. Tuning is grouped in nested settings objects in `src/StereochemistryConstants.ts` (`CONFORMATION_ENERGY_SETTINGS`, `CYCLOHEXANE_SETTINGS`, `CHALLENGE_SETTINGS`, …). The sim declares no query parameters or preferences yet.
+Each screen model owns its state and derives everything else (stereocentres, CIP ranks, energies, populations, chair geometry) through `DerivedProperty` chains over pure functions in `src/common/model/`. Those functions take no Properties, so tests call them directly. Tuning is grouped in nested settings objects in `src/StereochemistryConstants.ts` (`CONFORMATION_ENERGY_SETTINGS`, `CYCLOHEXANE_SETTINGS`, `CHALLENGE_SETTINGS`, …). Query parameters and preferences are listed [below](#query-parameters-and-preferences).
 
 ## Key design decisions
 
@@ -41,17 +42,20 @@ The Canvas renderer and its structure utilities came from `OpenLyceum/MolScope` 
 
 ## Superimpose and readouts
 
-Chirality reflects the molecule across the local x plane. The normal comparison view conjugates the original camera by that reflection so rotations preserve the mirror relationship. The model uses graph symmetry and stereochemical descriptors (`mirrorAtomPermutation`) to try atom correspondences and Kabsch alignment (`kabschAlign`) to score the fit, breaking RMSD ties by full-geometry squared error so swapping indistinguishable hydrogens does not create false residuals. The animation interpolates the camera with a shortest-arc rotation and applies the fit’s translation as progress increases. Rotation of the original camera remains available during the animation. At completion the view identifies unmatched atoms when the mirror is not superimposable, and `ChiralityModel.hasAlignmentResidualProperty` lets the summary readout distinguish rigid overlap from achiral molecules that match only after internal bond rotation.
+Chirality reflects the molecule across the local x plane. The normal comparison view conjugates the original camera by that reflection so rotations preserve the mirror relationship. The model uses graph symmetry and stereochemical descriptors (`mirrorAtomPermutation`) to try atom correspondences and Kabsch alignment (`kabschAlign`) to score the fit, breaking RMSD ties by full-geometry squared error so swapping indistinguishable hydrogens does not create false residuals. The animation interpolates the camera with a shortest-arc rotation and applies the fit’s translation as progress increases. Rotation of the original camera remains available during the animation. At completion the view identifies unmatched atoms when the mirror is not superimposable, and `ChiralityModel.alignmentResidualProperty` (`none`, `hydrogens` or `groups`) lets the readout distinguish rigid overlap from achiral molecules that match only after internal bond rotation, and name what is out of line.
+
+Exchanging two groups moves each branch rigidly into the other's bond direction, then keeps the least crowded of its staggered twists (`stericCrowding`). It also sets `moleculeProperty` to `custom`, because a preset name can carry descriptors that no longer apply; choosing any preset rebuilds it.
 
 Other model/readout invariants:
 
 - `RSModel` updates the selected stereocentre when `stereocentresProperty` changes (not just `builtProperty`) so derived centre lists stay synchronized.
+- `RSModel.selectNextCentre` moves the picked atom with the stereocentre, so the selection ring always marks the atom in question.
 - `Cyclohexane.cisTrans` reports `cis`/`trans` only when two non-hydrogen substituents sit on distinct ring carbons.
 - `EnergyChartNode` updates the curve plot, marker, and landmark positions together inside `curveListener` (expanding the y-range first when `expandYRange` is set) and fills localized readout patterns via `StringUtils.fillIn`.
 
 ## Challenge and accessibility
 
-The problem generator (`src/challenge/model/challengeProblems.ts`) builds the choices and computes the expected answer using the shared chemistry model functions. `ChallengeModel` manages attempts, feedback, progression, and per-level best scores. `ChallengeProblemNode` reuses the same Canvas viewer, wedge–dash diagram, Newman projection, and energy chart as the exploration screens, and exposes `firstControl` and `firstPopulationChoice` for focus management. Relationship viewers link their configuration summaries via `aria-describedby` and include a descriptive paragraph on the mirror viewer; hints and Newman energy tables expose accessible paragraphs. Replacing a problem disposes its transient child subtrees (`child.disposeSubtree()`) and owned Properties/multilinks in reverse order so nothing remains linked to `ChallengeModel`. The scorecard and level controls live with `ChallengeScreenView`.
+The problem generator (`src/challenge/model/challengeProblems.ts`) builds the choices and computes the expected answer using the shared chemistry model functions. Each round draws its questions without replacement; chair questions swap every substituent face at random so either chair can be favoured, and relationship questions build the second molecule by inverting stereocentres of the first. `ChallengeModel` manages attempts, feedback, progression, and per-level best scores. `ChallengeProblemNode` reuses the same Canvas viewer, wedge–dash diagram, Newman projection, and energy chart as the exploration screens, and exposes `firstControl` and `firstPopulationChoice` for focus management. Relationship viewers link their configuration summaries via `aria-describedby` and include a descriptive paragraph on the mirror viewer; hints and Newman energy tables expose accessible paragraphs. Replacing a problem disposes its transient child subtrees (`child.disposeSubtree()`) and owned Properties/multilinks in reverse order so nothing remains linked to `ChallengeModel`. The scorecard and level controls live with `ChallengeScreenView`.
 
 ## Query parameters and preferences
 
@@ -60,7 +64,7 @@ Declared in `src/preferences/stereochemistryQueryParameters.ts`:
 | Parameter | Type | Default | Effect |
 |---|---|---|---|
 | `moleculeStyle` | string (`ballAndStick`, `sticks`, `spacefill`; `MOLECULE_STYLES` in `StereochemistryConstants.ts`) | `ballAndStick` | Seeds `StereochemistryPreferencesModel.moleculeStyleProperty` (Preferences → Simulation radio buttons). Every screen view, and `ChallengeProblemNode`, passes it to `StereoViewerNode`, which repaints when it changes and applies the style after framing so the zoom does not jump. Spacefill hides bonds, so the Cyclohexane bond-type colours disappear in that style. Live. |
-| `showPriorities` | boolean | `true` | Initial value of `RSModel.showPrioritiesProperty`, passed in by `RSScreen`; Reset All returns to it. Startup-only: the R/S screen's checkbox already toggles it live. |
+| `showPriorities` | boolean | `true` | Initial value of `RSModel.showPrioritiesProperty`, which controls the ligand numbers, the direction arrow and text, the CIP priorities panel and the matching screen summary text. Passed in by `RSScreen`; Reset All returns to it. Startup-only: the R/S screen's checkbox already toggles it live. |
 
 ## Testing
 

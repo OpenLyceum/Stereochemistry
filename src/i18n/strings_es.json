@@ -111,6 +111,7 @@
     "meso": "({{descriptors}}) — meso",
     "match": "Superponible — aquiral",
     "matchAfterRotation": "Aquiral. Hay que girar un enlace para alinear los hidrógenos restantes.",
+    "matchAfterBondRotation": "Aquiral. Al girar un enlace carbono–carbono se alinearían los grupos.",
     "mismatch": "No superponible — quiral",
     "centreMark": "*"
   },
@@ -133,6 +134,7 @@
     "r": "R",
     "s": "S",
     "correct": "Correcto: ({{descriptor}})-{{molecule}}",
+    "correctLacticAcid": "Correcto: ácido ({{descriptor}})-láctico",
     "correctCentre": "Correcto: el centro {{index}} es {{descriptor}}.",
     "toward": "Casi. La prioridad 4 apunta hacia ti, así que invierte el sentido.",
     "tryAway": "Casi. Orienta la prioridad 4 hacia atrás y sigue 1 → 2 → 3."
@@ -185,6 +187,7 @@
         "separate": "Usa Separar para devolver la imagen especular al lado de la molécula original, o elige otra molécula."
       },
       "currentDetails": "{{molecule}}. {{count}}. {{chirality}}. {{descriptors}} {{result}}",
+      "swapped": "Grupos intercambiados. {{chirality}}. {{descriptors}}",
       "viewer": "Molécula original, visor 3D"
     },
     "configuration": {
@@ -193,14 +196,17 @@
         "controlArea": "Elige una molécula o un estereocentro, orienta la prioridad 4 hacia atrás y responde R o S.",
         "interactionHint": "Orienta la prioridad 4 hacia atrás. Sigue las prioridades 1, 2 y 3 para elegir entre R y S.",
         "noCentrePlay": "El área de juego muestra una molécula en 3D sin estereocentros.",
-        "noCentreControls": "Elige una molécula con un estereocentro para practicar la asignación R o S."
+        "noCentreControls": "Elige una molécula con un estereocentro para practicar la asignación R o S.",
+        "prioritiesHiddenPlay": "Una molécula en 3D y un dibujo de cuñas. Las prioridades CIP están ocultas."
       },
       "currentDetails": "{{molecule}}. {{centre}}. {{direction}} {{feedback}}",
       "priorityDirection": "La prioridad 4 apunta hacia atrás. El orden 1, 2, 3 sigue el {{direction}}.",
+      "priorityAway": "La prioridad 4 apunta hacia atrás.",
       "priorityTilted": "La prioridad 4 está inclinada o apunta hacia ti."
     },
     "conformations": {
-      "currentDetails": "{{molecule}} a {{angle}}. {{energy}}.",
+      "currentDetails": "{{molecule}} a {{angle}}. {{energy}}. {{populations}}",
+      "populations": "Poblaciones a {{temperature}} kelvin: anti {{anti}} por ciento, cada gauche {{gauche}} por ciento.",
       "angleDescription": "{{value}} grados, {{name}}",
       "angleName": "Ángulo diedro",
       "temperatureDescription": "{{value}} kelvin",
@@ -214,7 +220,12 @@
       "energyDescription": "{{value}} kilojulios por mol"
     },
     "cyclohexane": {
-      "currentDetails": "{{preset}}. {{populations}}. {{relative}}.",
+      "currentDetails": "{{preset}}. {{groups}} {{populations}}. {{relative}}.",
+      "groupPosition": "{{group}}, carbono {{index}}, {{face}}, {{position}}.",
+      "groupInFlip": "{{group}}, carbono {{index}}, {{face}}.",
+      "noGroups": "El anillo no tiene sustituyentes.",
+      "groupAdded": "Añadido: {{group}} {{populations}}.",
+      "groupRemoved": "Quitado: {{group}} {{populations}}.",
       "flipped": "Anillo invertido.",
       "nowAxial": "Carbono {{index}}, el grupo {{group}} está ahora en posición axial.",
       "nowEquatorial": "Carbono {{index}}, el grupo {{group}} está ahora en posición ecuatorial.",
@@ -236,7 +247,9 @@
       },
       "currentDetails": "{{prompt}} {{status}} {{feedback}}",
       "projection": "{{choice}} a {{angle}} grados",
-      "markedCentre": "Estereocentro marcado: átomo {{index}}. {{controls}}",
+      "markedCentre": "Estereocentro marcado: átomo {{index}}. Grupos unidos: {{ligands}}. {{controls}}",
+      "ligand": "{{formula}}, {{element}} {{index}}",
+      "rankedLigand": "Prioridad {{rank}}: {{ligand}}.",
       "chairDetails": "{{choice}}. {{positions}}",
       "aValue": "{{group}}: valor A de {{value}} kilojulios por mol.",
       "energyAtAngle": "{{angle}} grados: {{energy}} kilojulios por mol.",

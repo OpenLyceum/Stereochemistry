@@ -55,8 +55,13 @@ export function cipExplanationProperty(model: RSModel) {
       const symbols = new Map(
         model.builtProperty.value.structure.atoms.map(({ element }) => [element.number, element.symbol]),
       );
-      const setText = (sets: readonly number[][]) =>
-        sets.map((set) => `{${set.map((number) => symbols.get(number) ?? "∅").join(",")}}`).join(" ");
+      const setText = (sets: readonly number[][]) => {
+        // Hydrogens have no substituents, so their empty sets add nothing to the comparison.
+        const filled = sets.filter((set) => set.length > 0);
+        return (filled.length > 0 ? filled : [[]])
+          .map((set) => `{${set.map((number) => symbols.get(number) ?? "∅").join(",")}}`)
+          .join(" ");
+      };
       const lines: string[] = [];
       let ties: (readonly number[])[] = [cip.order];
       const spheres = new Set(cip.trace.map(({ sphere }) => sphere));

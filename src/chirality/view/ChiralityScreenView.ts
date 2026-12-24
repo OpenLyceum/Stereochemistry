@@ -1,6 +1,7 @@
 /** The original and mirror viewers, comparison readouts, and chirality controls. */
 import { Multilink } from "scenerystack/axon";
 import { Bounds2 } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Line, Node, Rectangle, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
@@ -120,6 +121,7 @@ export class ChiralityScreenView extends ScreenView {
       "chirality",
       listParent,
       shared.moleculeStringProperty,
+      { id: "custom", label: shared.customStringProperty },
     );
     const superimpose = stereoButton(strings.superimposeStringProperty, () => model.superimpose());
     const separate = stereoButton(strings.separateStringProperty, () => model.separate());
@@ -131,7 +133,12 @@ export class ChiralityScreenView extends ScreenView {
       const centre = picked ?? model.descriptorProperty.value.keys().next().value;
       if (centre !== undefined) {
         model.swapGroups(centre);
-        this.addAccessibleResponse(readouts.chiralityProperty);
+        this.addAccessibleResponse(
+          StringUtils.fillIn(a11y.swappedStringProperty, {
+            chirality: readouts.chiralityProperty,
+            descriptors: readouts.descriptorProperty,
+          }),
+        );
       }
     });
     model.superimposeProgressProperty.link((progress) => {

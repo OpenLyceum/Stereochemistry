@@ -116,6 +116,17 @@ export class RSModel implements TModel {
     this.stereoViewModel.rotationProperty.lazyLink(this.rotationListener);
   }
 
+  /** Select the following stereocentre, wrapping at the end, and move the picked atom with it. */
+  public selectNextCentre(): void {
+    const centres = this.stereocentresProperty.value;
+    const centre = this.centreProperty.value;
+    const next = centres[((centre === null ? -1 : centres.indexOf(centre)) + 1) % centres.length];
+    if (next !== undefined) {
+      this.stereoViewModel.pickedAtomProperty.value = next;
+      this.centreProperty.value = next;
+    }
+  }
+
   /** Turn priority 4 directly away without adding a roll about the bond. */
   public orientLowestAway(): void {
     const direction = this.lowestDirectionProperty.value;

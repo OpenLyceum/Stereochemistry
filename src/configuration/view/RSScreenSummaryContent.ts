@@ -33,12 +33,16 @@ export function rsReadouts(model: RSModel) {
     [
       model.configurationProperty,
       directionProperty,
+      model.showPrioritiesProperty,
       a11y.priorityDirectionStringProperty,
+      a11y.priorityAwayStringProperty,
       a11y.priorityTiltedStringProperty,
     ],
-    (configuration, direction, pattern, tilted) =>
+    (configuration, direction, show, pattern, away, tilted) =>
       direction
-        ? StringUtils.fillIn(pattern, { direction: direction.toLocaleLowerCase() })
+        ? !show
+          ? away
+          : StringUtils.fillIn(pattern, { direction: direction.toLocaleLowerCase() })
         : configuration
           ? tilted
           : "",
@@ -53,6 +57,7 @@ export function rsReadouts(model: RSModel) {
       nameProperty,
       strings.correctStringProperty,
       strings.correctCentreStringProperty,
+      strings.correctLacticAcidStringProperty,
       strings.towardStringProperty,
       strings.tryAwayStringProperty,
     ],
@@ -67,6 +72,10 @@ export function rsReadouts(model: RSModel) {
         return (model.lowestDirectionProperty.value?.[2] ?? 0) > 0
           ? strings.towardStringProperty.value
           : strings.tryAwayStringProperty.value;
+      }
+      if (model.moleculeProperty.value === "lactic-acid") {
+        // French and Spanish place the descriptor inside the name of the acid.
+        return StringUtils.fillIn(strings.correctLacticAcidStringProperty.value, { descriptor });
       }
       return model.stereocentresProperty.value.length > 1
         ? StringUtils.fillIn(strings.correctCentreStringProperty.value, { index: String(centre + 1), descriptor })
@@ -84,8 +93,14 @@ export class RSScreenSummaryContent extends ScreenSummaryContent {
     const a11y = StringManager.getInstance().getRSA11yStrings();
     super({
       playAreaContent: new DerivedProperty(
-        [model.cipProperty, a11y.screenSummary.playAreaStringProperty, a11y.screenSummary.noCentrePlayStringProperty],
-        (cip, full, molecule) => (cip ? full : molecule),
+        [
+          model.cipProperty,
+          model.showPrioritiesProperty,
+          a11y.screenSummary.playAreaStringProperty,
+          a11y.screenSummary.prioritiesHiddenPlayStringProperty,
+          a11y.screenSummary.noCentrePlayStringProperty,
+        ],
+        (cip, show, full, hidden, molecule) => (cip ? (show ? full : hidden) : molecule),
       ),
       controlAreaContent: new DerivedProperty(
         [

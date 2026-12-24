@@ -4,7 +4,7 @@ import { CYCLOHEXANE_LIBRARY } from "../../common/model/MoleculeLibrary.js";
 import { moleculeNameStringProperty } from "../../common/view/MoleculeNames.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { CyclohexaneModel } from "../model/CyclohexaneModel.js";
-import { chairPopulationsProperty, relativeConfigurationProperty } from "./ChairReadouts.js";
+import { chairPopulationsProperty, groupsDescriptionProperty, relativeConfigurationProperty } from "./ChairReadouts.js";
 
 export class CyclohexaneScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: CyclohexaneModel) {
@@ -41,6 +41,7 @@ export class CyclohexaneScreenSummaryContent extends ScreenSummaryContent {
       ),
       currentDetailsContent: new PatternStringProperty(a11y.currentDetailsStringProperty, {
         preset: presetProperty,
+        groups: groupsDescriptionProperty(model),
         populations: chairPopulationsProperty(model),
         relative: relativeConfigurationProperty(model),
       }),

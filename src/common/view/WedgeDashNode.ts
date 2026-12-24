@@ -2,11 +2,11 @@
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { type Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { Node, Path, Rectangle, Text } from "scenerystack/scenery";
+import { Node, Path, Rectangle, RichText, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import Colors from "../../StereochemistryColors.js";
 import { STEREO_LAYOUT_SETTINGS as LAYOUT, RS_SCREEN_SETTINGS as SETTINGS } from "../../StereochemistryConstants.js";
-import { adjacency, type BuiltMolecule, positionAt } from "../model/MoleculeGraph.js";
+import { type Adjacency, adjacency, type BuiltMolecule, positionAt } from "../model/MoleculeGraph.js";
 import type { StereoViewModel } from "../model/StereoViewModel.js";
 import { subtract, type Vec3 } from "../model/structure/Geometry.js";
 import { wedgeBondStyle } from "../model/wedgeBondStyle.js";
@@ -88,6 +88,45 @@ function drawBonds(
   return { lineShape, wedgeShape };
 }
 
+/** The label and half the width of its element symbol, which is centred on the bond. */
+type ElementLabel = { text: RichText; halfElement: number };
+
+/** Only hydrogens on carbon may be left out of a skeletal drawing, so write them on O and N. */
+function elementLabel(
+  { structure }: BuiltMolecule,
+  graph: Adjacency,
+  screen: readonly (Vector2 | undefined)[],
+  index: number,
+): { string: string; reversed: boolean } {
+  const symbol = (atom: number) => structure.atoms[atom]?.element.symbol ?? "";
+  const neighbours = graph[index] ?? [];
+  const parent = neighbours.find((edge) => symbol(edge.index) !== "H")?.index;
+  const hydrogens = symbol(index) === "H" ? 0 : neighbours.filter((edge) => symbol(edge.index) === "H").length;
+  if (hydrogens === 0) {
+    return { string: symbol(index), reversed: false };
+  }
+  const hydrogenText = hydrogens === 1 ? "H" : `H<sub>${hydrogens}</sub>`;
+  // Write the hydrogens on the side away from the bond, as in HO– and –OH.
+  const reversed = (screen[index]?.x ?? 0) < (screen[parent ?? index]?.x ?? 0);
+  return {
+    string: reversed ? `${hydrogenText}${symbol(index)}` : `${symbol(index)}${hydrogenText}`,
+    reversed,
+  };
+}
+
+/** Centre the heavy atom just past the end of its bond, keeping the label inside the drawing. */
+function placeLabel({ text, halfElement }: ElementLabel, point: Vector2, reversed: boolean, bounds: Bounds2): void {
+  const outward = point.minus(bounds.center);
+  const anchor = point.plus(
+    outward.magnitude > 0
+      ? outward.normalized().timesScalar(SETTINGS.WEDGE_LABEL_GAP)
+      : new Vector2(SETTINGS.WEDGE_LABEL_GAP, 0),
+  );
+  text.centerY = anchor.y;
+  const left = reversed ? anchor.x + halfElement - text.width : anchor.x - halfElement;
+  text.left = Math.max(bounds.minX, Math.min(bounds.maxX - text.width, left));
+}
+
 export class WedgeDashNode extends Node {
   private readonly disposeDrawing: () => void;
 
@@ -97,7 +136,7 @@ export class WedgeDashNode extends Node {
     const wedges = new Path(null, { fill: Colors.textColorProperty });
     const labels = new Node();
     super({ children: [frame, lines, wedges, labels], pickable: false });
-    const elementLabels = new Map<number, Text>();
+    const elementLabels = new Map<number, ElementLabel>();
     const font = new PhetFont(LAYOUT.FONT_SIZE);
 
     const drawing = Multilink.multilink(
@@ -110,7 +149,8 @@ export class WedgeDashNode extends Node {
           return;
         }
         labels.visible = true;
-        const neighbors = new Set(adjacency(built.structure)[centre]?.map(({ index }) => index));
+        const graph = adjacency(built.structure);
+        const neighbors = new Set(graph[centre]?.map(({ index }) => index));
         const origin = positionAt(built.positions, centre);
         const projected = built.structure.atoms.map(({ element }, index) => {
           if (element.symbol === "H" && !neighbors.has(index)) {
@@ -135,8 +175,8 @@ export class WedgeDashNode extends Node {
         const { lineShape, wedgeShape } = drawBonds(built, screen, projected, centre, bounds.center);
         lines.shape = lineShape;
         wedges.shape = wedgeShape;
-        for (const label of elementLabels.values()) {
-          label.visible = false;
+        for (const { text } of elementLabels.values()) {
+          text.visible = false;
         }
         for (const [index, { element }] of built.structure.atoms.entries()) {
           const point = screen[index];
@@ -145,25 +185,26 @@ export class WedgeDashNode extends Node {
           }
           let label = elementLabels.get(index);
           if (!label) {
-            label = new Text(element.symbol, { font, fill: Colors.textColorProperty });
+            const symbol = new Text(element.symbol, { font });
+            label = {
+              text: new RichText(element.symbol, { font, fill: Colors.textColorProperty }),
+              halfElement: symbol.width / 2,
+            };
+            symbol.dispose();
             elementLabels.set(index, label);
-            labels.addChild(label);
+            labels.addChild(label.text);
           }
-          label.string = element.symbol;
-          label.visible = true;
-          const outward = point.minus(bounds.center);
-          label.center = point.plus(
-            outward.magnitude > 0
-              ? outward.normalized().timesScalar(SETTINGS.WEDGE_LABEL_GAP)
-              : new Vector2(SETTINGS.WEDGE_LABEL_GAP, 0),
-          );
+          const { string, reversed } = elementLabel(built, graph, screen, index);
+          label.text.string = string;
+          label.text.visible = true;
+          placeLabel(label, point, reversed, bounds);
         }
       },
     );
     this.disposeDrawing = () => {
       drawing.dispose();
-      for (const label of elementLabels.values()) {
-        label.dispose();
+      for (const { text } of elementLabels.values()) {
+        text.dispose();
       }
       labels.dispose();
       wedges.dispose();

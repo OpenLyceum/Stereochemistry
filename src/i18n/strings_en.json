@@ -111,6 +111,7 @@
     "meso": "({{descriptors}}) — meso",
     "match": "Superimposable — achiral",
     "matchAfterRotation": "Achiral. A bond rotation is needed to align the remaining hydrogens.",
+    "matchAfterBondRotation": "Achiral. Rotating a carbon–carbon bond would bring the groups into line.",
     "mismatch": "Not superimposable — chiral",
     "centreMark": "*"
   },
@@ -133,6 +134,7 @@
     "r": "R",
     "s": "S",
     "correct": "Correct: ({{descriptor}})-{{molecule}}",
+    "correctLacticAcid": "Correct: ({{descriptor}})-lactic acid",
     "correctCentre": "Correct: stereocentre {{index}} is {{descriptor}}.",
     "toward": "Not quite — priority 4 is pointing toward you, so reverse the direction.",
     "tryAway": "Not quite — turn priority 4 away and follow 1 → 2 → 3."
@@ -161,7 +163,7 @@
     "percent": "{{value}}%",
     "status": "Problem {{number}} of {{total}} · {{score}}",
     "retry": "Try again.",
-    "correct": "Correct. You earned {{points}} points.",
+    "correct": "Correct. Points earned: {{points}}.",
     "revealed": "Correct answer: {{answer}}.",
     "chairCorrect": "Correct chair. Now choose its equilibrium population.",
     "completed": "Round complete",
@@ -185,6 +187,7 @@
         "separate": "Use Separate to move the mirror image back beside the original, or select another molecule."
       },
       "currentDetails": "{{molecule}}. {{count}}. {{chirality}}. {{descriptors}} {{result}}",
+      "swapped": "Groups swapped. {{chirality}}. {{descriptors}}",
       "viewer": "Original molecule, 3D viewer"
     },
     "configuration": {
@@ -193,14 +196,17 @@
         "controlArea": "Choose a molecule or stereocentre, orient priority 4 away, and answer R or S.",
         "interactionHint": "Turn priority 4 away. Follow priorities 1, 2, and 3 to decide between R and S.",
         "noCentrePlay": "The play area shows a 3D molecule with no stereocentre.",
-        "noCentreControls": "Choose a molecule with a stereocentre to practise assigning R or S."
+        "noCentreControls": "Choose a molecule with a stereocentre to practise assigning R or S.",
+        "prioritiesHiddenPlay": "A 3D molecule and a wedge–dash drawing. The CIP priorities are hidden."
       },
       "currentDetails": "{{molecule}}. {{centre}}. {{direction}} {{feedback}}",
       "priorityDirection": "Priority 4 is pointing away. The order 1, 2, 3 is {{direction}}.",
+      "priorityAway": "Priority 4 is pointing away.",
       "priorityTilted": "Priority 4 is tilted or pointing toward you."
     },
     "conformations": {
-      "currentDetails": "{{molecule}} at {{angle}}. {{energy}}.",
+      "currentDetails": "{{molecule}} at {{angle}}. {{energy}}. {{populations}}",
+      "populations": "Populations at {{temperature}} kelvin: anti {{anti}} percent, each gauche {{gauche}} percent.",
       "angleDescription": "{{value}} degrees, {{name}}",
       "angleName": "Dihedral angle",
       "temperatureDescription": "{{value}} kelvin",
@@ -214,7 +220,12 @@
       "energyDescription": "{{value}} kilojoules per mole"
     },
     "cyclohexane": {
-      "currentDetails": "{{preset}}. {{populations}}. {{relative}}.",
+      "currentDetails": "{{preset}}. {{groups}} {{populations}}. {{relative}}.",
+      "groupPosition": "{{group}}, carbon {{index}}, {{face}}, {{position}}.",
+      "groupInFlip": "{{group}}, carbon {{index}}, {{face}}.",
+      "noGroups": "The ring has no substituents.",
+      "groupAdded": "Added: {{group}} {{populations}}.",
+      "groupRemoved": "Removed: {{group}} {{populations}}.",
       "flipped": "Ring flipped.",
       "nowAxial": "Carbon {{index}}, {{group}} is now axial.",
       "nowEquatorial": "Carbon {{index}}, {{group}} is now equatorial.",
@@ -236,7 +247,9 @@
       },
       "currentDetails": "{{prompt}} {{status}} {{feedback}}",
       "projection": "{{choice}} at {{angle}} degrees",
-      "markedCentre": "Marked stereocentre: atom {{index}}. {{controls}}",
+      "markedCentre": "Marked stereocentre: atom {{index}}. Attached groups: {{ligands}}. {{controls}}",
+      "ligand": "{{formula}} at {{element}} {{index}}",
+      "rankedLigand": "Priority {{rank}}: {{ligand}}.",
       "chairDetails": "{{choice}}. {{positions}}",
       "aValue": "{{group}}: A-value {{value}} kilojoules per mole.",
       "energyAtAngle": "{{angle}} degrees: {{energy}} kilojoules per mole.",

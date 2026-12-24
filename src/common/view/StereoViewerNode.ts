@@ -29,6 +29,7 @@ import type { Vec3 } from "../model/structure/Geometry.js";
 import type { Measurement } from "../model/structure/Measurement.js";
 import { findPolyhedra } from "../model/structure/Polyhedra.js";
 import { VIEWER_HOTKEYS } from "../StereochemistryHotkeyData.js";
+import { elementName } from "./ElementNames.js";
 import { MoleculeRenderer } from "./MoleculeRenderer.js";
 
 type StereoViewerOptions = {
@@ -257,29 +258,18 @@ export class StereoViewerNode extends Node {
     const announceAtom = (index: number) => {
       const { structure, positions } = model.builtProperty.value;
       const symbol = structure.atoms[index]?.element.symbol;
-      const element = {
-        C: a11y.carbonStringProperty.value,
-        H: a11y.hydrogenStringProperty.value,
-        O: a11y.oxygenStringProperty.value,
-        Cl: a11y.chlorineStringProperty.value,
-        Br: a11y.bromineStringProperty.value,
-        N: a11y.nitrogenStringProperty.value,
-        F: a11y.fluorineStringProperty.value,
-        I: a11y.iodineStringProperty.value,
-      };
-      const name = symbol && Object.hasOwn(element, symbol) ? element[symbol as keyof typeof element] : (symbol ?? "");
+      const name = symbol ? elementName(symbol) : "";
       const pattern = findStereocentres(structure, positions).includes(index)
         ? a11y.stereocentreStringProperty.value
         : a11y.atomStringProperty.value;
       this.addAccessibleResponse(StringUtils.fillIn(pattern, { element: name, index: String(index + 1) }));
     };
     let atomCursor: number | null = null;
-    const clearCursor = (atom: number | null) => {
-      if (atom === null) {
-        atomCursor = null;
-      }
+    // Keep the keyboard cursor on the picked atom, including picks made by other controls.
+    const syncCursor = (atom: number | null) => {
+      atomCursor = atom;
     };
-    model.pickedAtomProperty.lazyLink(clearCursor);
+    model.pickedAtomProperty.lazyLink(syncCursor);
     const pick = (index: number) => {
       if (accepts(index)) {
         atomCursor = index;
@@ -411,7 +401,7 @@ export class StereoViewerNode extends Node {
     this.addInputListener(keyboard);
 
     this.disposeViewer = () => {
-      model.pickedAtomProperty.unlink(clearCursor);
+      model.pickedAtomProperty.unlink(syncCursor);
       hitArea.removeInputListener(press);
       hitArea.removeInputListener(hover);
       this.removeInputListener(keyboard);

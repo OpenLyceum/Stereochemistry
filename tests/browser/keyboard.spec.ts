@@ -55,6 +55,66 @@ test("sets the Conformations dihedral to 180 degrees and reads anti", async ({ p
   await expect(angle).not.toHaveAttribute("aria-valuetext", "180 degrees, anti");
   await page.keyboard.press("End");
   await expect(angle).toHaveAttribute("aria-valuetext", "180 degrees, anti");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect(angle).toHaveAttribute("aria-valuetext", /^179 degrees/);
+  await page.keyboard.press("PageDown");
+  await expect(angle).toHaveAttribute("aria-valuetext", /^119 degrees/);
+});
+
+test("announces the butane populations as the temperature changes", async ({ page }) => {
+  await openScreen(page, 3);
+  await expect(page.getByText(/Populations at 298 kelvin: anti 69\.9 percent/)).toBeAttached();
+  await tabTo(page, page.getByRole("slider", { name: "Temperature (K)" }));
+  await Promise.all([announced(page, "Populations at 323 kelvin"), page.keyboard.press("ArrowRight")]);
+});
+
+test("lists ring groups and announces edits", async ({ page }) => {
+  await openScreen(page, 4);
+  await expect(page.getByText(/Methyl, carbon 1, down, equatorial\./)).toBeAttached();
+  await tabTo(page, page.getByRole("application", { name: "3D molecule viewer" }));
+  await page.keyboard.press("n");
+  await page.keyboard.press("n");
+  await page.keyboard.press("Enter");
+  await tabTo(page, page.getByRole("button", { name: "Add", exact: true }));
+  await Promise.all([
+    announced(page, "Added: Methyl, carbon 2, up, equatorial. Chair A"),
+    page.keyboard.press("Enter"),
+  ]);
+  await tabTo(page, page.getByRole("button", { name: "Remove", exact: true }));
+  await Promise.all([announced(page, "Removed: Methyl, carbon 2, up, equatorial."), page.keyboard.press("Enter")]);
+});
+
+test("hides every statement of the ranking with showPriorities=false", async ({ page }) => {
+  await page.goto("/?ea&initialScreen=2&locale=en&showPriorities=false");
+  const ranking = page.getByText("ethyl > methyl");
+  await expect(page.getByText(/The CIP priorities are hidden\./)).toBeAttached();
+  await expect(ranking).toBeHidden();
+  await tabTo(page, page.getByRole("button", { name: "Turn priority 4 away", exact: true }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/Priority 4 is pointing away\./)).toBeAttached();
+  await expect(page.getByText(/The order 1, 2, 3 is/)).toHaveCount(0);
+  await tabTo(page, page.getByRole("checkbox", { name: "Show priorities" }));
+  await page.keyboard.press("Space");
+  await expect(ranking).toBeVisible();
+  await expect(page.getByText(/The order 1, 2, 3 is/)).toBeAttached();
+});
+
+test("describes the ligands, then their ranking and direction, in the R/S challenge", async ({ page }) => {
+  await openScreen(page, 5);
+  await tabTo(page, page.getByRole("button", { name: /Assign R\/S/ }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("application", { name: "3D molecule", exact: true })).toBeFocused();
+  await expect(page.getByText(/Attached groups: .+ at \w+ \d+; /)).toBeAttached();
+  const ranking = page.getByText(/Priority 1: .+ Priority 4: /);
+  await expect(ranking).toBeHidden();
+  await tabTo(page, page.getByRole("button", { name: "Hint", exact: true }));
+  await page.keyboard.press("Enter");
+  await expect(ranking).toBeVisible();
+  await tabTo(page, page.getByRole("button", { name: "Turn priority 4 away", exact: true }));
+  await Promise.all([
+    announced(page, "Priority 4 is pointing away. The order 1, 2, 3 is"),
+    page.keyboard.press("Enter"),
+  ]);
 });
 
 test("flips cyclohexane and announces the result", async ({ page }) => {
@@ -77,9 +137,9 @@ test("plays one Challenge problem and advances using the keyboard", async ({ pag
   if (!(await next.isVisible())) {
     expect(firstResponse.text()).toContain("Try again.");
     await tabTo(page, page.getByRole("button", { name: "Achiral", exact: true }));
-    await Promise.all([announced(page, "Correct. You earned"), page.keyboard.press("Enter")]);
+    await Promise.all([announced(page, "Correct. Points earned"), page.keyboard.press("Enter")]);
   } else {
-    expect(firstResponse.text()).toContain("Correct. You earned");
+    expect(firstResponse.text()).toContain("Correct. Points earned");
   }
   await tabTo(page, next);
   await page.keyboard.press("Enter");

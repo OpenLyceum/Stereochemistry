@@ -216,6 +216,11 @@ export const CYCLOHEXANE_SETTINGS = {
   DEFAULT_TEMPERATURE: 298.15,
 } as const;
 
+/** Exponent of the pair repulsion that ranks rigid conformations by crowding. */
+export const STERIC_SETTINGS = {
+  REPULSION_EXPONENT: 12,
+} as const;
+
 /** Relative singular-value cutoff for completing a rank-deficient Kabsch basis. */
 export const KABSCH_SETTINGS = {
   RELATIVE_SINGULAR_TOLERANCE: 1e-8,
@@ -251,6 +256,7 @@ export const CONFORMATIONS_SCREEN_SETTINGS = {
   MIN_TEMPERATURE: 100,
   MAX_TEMPERATURE: 600,
   DEFAULT_TEMPERATURE: 298,
+  FINE_ANGLE_STEP: 1,
   SMALL_ANGLE_STEP: 5,
   LARGE_ANGLE_STEP: 60,
   CHART_MAX_ENERGY: 22,
@@ -317,6 +323,8 @@ export const STEREO_LAYOUT_SETTINGS = {
 export const CHIRALITY_SCREEN_SETTINGS = {
   SUPERIMPOSE_DURATION: 1.5,
   RESIDUAL_THRESHOLD: 0.5,
+  /** Twists about a moved bond that restore staggering after two groups are exchanged. */
+  STAGGERED_TWISTS: [60, 180, 300],
   VIEWPORT_WIDTH: 344,
   VIEWPORT_HEIGHT: 306,
   MIRROR_PLANE_WIDTH: 2,

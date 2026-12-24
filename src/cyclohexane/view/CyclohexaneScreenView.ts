@@ -14,6 +14,7 @@ import {
 } from "../../common/StereochemistryButtonOptions.js";
 import { StereochemistryPanel } from "../../common/StereochemistryPanel.js";
 import { EnergyChartNode } from "../../common/view/EnergyChartNode.js";
+import { GROUP_NAMES, type SubstituentGroup } from "../../common/view/GroupNames.js";
 import { MoleculeChooserNode } from "../../common/view/MoleculeChooserNode.js";
 import { STEREO_SLIDER_OPTIONS, stereoButton, stereoCheckbox, stereoText } from "../../common/view/StereoControls.js";
 import { StereoViewerNode } from "../../common/view/StereoViewerNode.js";
@@ -27,12 +28,11 @@ import {
   CYCLOHEXANE_SCREEN_SETTINGS as SETTINGS,
 } from "../../StereochemistryConstants.js";
 import type { CyclohexaneModel } from "../model/CyclohexaneModel.js";
-import { chairPopulationsProperty, relativeConfigurationProperty } from "./ChairReadouts.js";
+import { chairPopulationsProperty, describeGroup, relativeConfigurationProperty } from "./ChairReadouts.js";
 import { CyclohexaneScreenSummaryContent } from "./CyclohexaneScreenSummaryContent.js";
 
 export type CyclohexaneScreenViewOptions = ScreenViewOptions;
 
-type Group = Exclude<RingSubstituent["group"], "H">;
 type Face = RingSubstituent["face"];
 
 export class CyclohexaneScreenView extends ScreenView {
@@ -52,15 +52,6 @@ export class CyclohexaneScreenView extends ScreenView {
     const strings = manager.getStereoStrings();
     const a11y = manager.getCyclohexaneA11yStrings();
     const sharedA11y = manager.getStereoA11yStrings();
-    const groupNames = new Map<Group, typeof strings.groups.methylStringProperty>([
-      ["CH3", strings.groups.methylStringProperty],
-      ["CH2CH3", strings.groups.ethylStringProperty],
-      ["CH(CH3)2", strings.groups.isopropylStringProperty],
-      ["C(CH3)3", strings.groups.tertButylStringProperty],
-      ["OH", strings.groups.hydroxylStringProperty],
-      ["Cl", strings.groups.chloroStringProperty],
-    ]);
-
     const colorFor = (index: number) => {
       if (!model.showBondTypesProperty.value) {
         return undefined;
@@ -143,12 +134,13 @@ export class CyclohexaneScreenView extends ScreenView {
     );
     const strainAProperty = new DerivedProperty([model.strainProperty], ({ A }) => A);
     const strainBProperty = new DerivedProperty([model.strainProperty], ({ B }) => B);
+    const populationsProperty = chairPopulationsProperty(model);
     const readout = new StereochemistryPanel(
       new VBox({
         spacing: LAYOUT.GAP,
         align: "left",
         children: [
-          stereoText(chairPopulationsProperty(model), LAYOUT.HEADING_FONT_SIZE),
+          stereoText(populationsProperty, LAYOUT.HEADING_FONT_SIZE),
           stereoText(
             new PatternStringProperty(
               strings.strainStringProperty,
@@ -203,11 +195,11 @@ export class CyclohexaneScreenView extends ScreenView {
       }),
     );
 
-    const groupProperty = new Property<Group>("CH3");
+    const groupProperty = new Property<SubstituentGroup>("CH3");
     const faceProperty = new Property<Face>("up");
     const groupCombo = new ComboBox(
       groupProperty,
-      [...groupNames].map(([value, label]) => ({
+      [...GROUP_NAMES].map(([value, label]) => ({
         value,
         createNode: () => stereoText(label, LAYOUT.FONT_SIZE, LIGHT_SURFACE_TEXT_FILL),
         accessibleName: label,
@@ -235,9 +227,21 @@ export class CyclohexaneScreenView extends ScreenView {
     );
     const edit = (group: RingSubstituent["group"]) => {
       const carbon = selection.value;
-      if (carbon !== null) {
-        model.editSubstituent({ carbon, group, face: faceProperty.value });
+      if (carbon === null) {
+        return;
       }
+      const face = faceProperty.value;
+      const previous = model.substituentsProperty.value.find((sub) => sub.carbon === carbon && sub.face === face);
+      const removed = group === "H";
+      const subject = removed ? previous : { carbon, group, face };
+      const description = subject ? describeGroup(model, subject) : "";
+      model.editSubstituent({ carbon, group, face });
+      this.addAccessibleResponse(
+        StringUtils.fillIn((removed ? a11y.groupRemovedStringProperty : a11y.groupAddedStringProperty).value, {
+          group: description,
+          populations: populationsProperty.value,
+        }),
+      );
     };
     const add = stereoButton(strings.addStringProperty, () => edit(groupProperty.value));
     const remove = stereoButton(strings.removeStringProperty, () => edit("H"));
@@ -269,7 +273,7 @@ export class CyclohexaneScreenView extends ScreenView {
 
     model.flipCompletedEmitter.addListener(() => {
       const descriptions = model.substituentsProperty.value.flatMap(({ carbon, group, face }) => {
-        const label = group !== "H" && groupNames.get(group);
+        const label = group !== "H" && GROUP_NAMES.get(group);
         if (!label) {
           return [];
         }

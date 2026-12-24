@@ -6,6 +6,7 @@ import { HBox, Node, PEER_DESCRIPTION_SIBLING, PEER_PRIMARY_SIBLING, VBox } from
 import { cipRanks } from "../../common/model/CipRules.js";
 import { energyAt, energyCurve } from "../../common/model/ConformationEnergy.js";
 import { A_VALUES, chairViewRotation, slotIndex } from "../../common/model/Cyclohexane.js";
+import { groupFormula } from "../../common/model/groupFormula.js";
 import { mirror } from "../../common/model/MoleculeBuilder.js";
 import { type BuiltMolecule, positionAt } from "../../common/model/MoleculeGraph.js";
 import { descriptors } from "../../common/model/Stereocentres.js";
@@ -13,7 +14,9 @@ import { StereoViewModel } from "../../common/model/StereoViewModel.js";
 import { separatedLigandRotation } from "../../common/model/separatedLigandRotation.js";
 import { normalize, subtract } from "../../common/model/structure/Geometry.js";
 import { Rotation3 } from "../../common/model/structure/Rotation3.js";
+import { ELEMENT_NAME_PROPERTIES, elementName } from "../../common/view/ElementNames.js";
 import { EnergyChartNode } from "../../common/view/EnergyChartNode.js";
+import { GROUP_NAMES, groupNameStringProperty } from "../../common/view/GroupNames.js";
 import { moleculeNameStringProperty } from "../../common/view/MoleculeNames.js";
 import { NewmanProjectionNode } from "../../common/view/NewmanProjectionNode.js";
 import { stereoButton, stereoText } from "../../common/view/StereoControls.js";
@@ -25,6 +28,7 @@ import {
   CONFORMATIONS_SCREEN_SETTINGS as ANGLE,
   STEREO_LAYOUT_SETTINGS as LAYOUT,
   type MoleculeStyle,
+  RS_SCREEN_SETTINGS as RS,
   CHALLENGE_SETTINGS as SETTINGS,
 } from "../../StereochemistryConstants.js";
 import type { ChallengeModel } from "../model/ChallengeModel.js";
@@ -36,6 +40,8 @@ const strings = manager.getChallengeStrings();
 const a11y = manager.getChallengeA11yStrings();
 const stereo = manager.getStereoStrings();
 const chiral = manager.getChiralityStrings();
+const rs = manager.getRSStrings();
+const rsA11y = manager.getRSA11yStrings();
 const bounds = new Bounds2(0, 0, SETTINGS.VIEWER_WIDTH, SETTINGS.VIEWER_HEIGHT);
 
 export class ChallengeProblemNode extends VBox {
@@ -151,29 +157,81 @@ export class ChallengeProblemNode extends VBox {
           centreProperty,
         );
         viewModel.haloAtomsProperty.value = [problem.centre];
+        const { structure, positions } = problem.molecule;
+        const { order } = cipRanks(structure, problem.centre);
+        const ligandText = (index: number) =>
+          StringUtils.fillIn(a11y.ligandStringProperty.value, {
+            formula: groupFormula(structure, index, problem.centre),
+            element: elementName(structure.atoms[index]?.element.symbol ?? "").toLocaleLowerCase(),
+            index: String(index + 1),
+          });
+        const ligandsProperty = own(
+          DerivedProperty.deriveAny([a11y.ligandStringProperty, ...ELEMENT_NAME_PROPERTIES], () =>
+            // Atom order, because the priority order is part of the question.
+            [...order]
+              .sort((a, b) => a - b)
+              .map(ligandText)
+              .join("; "),
+          ),
+        );
         viewer.accessibleHelpText = own(
           new PatternStringProperty(a11y.markedCentreStringProperty, {
             index: problem.centre + 1,
+            ligands: ligandsProperty,
             controls: manager.getStereoA11yStrings().viewerHelpStringProperty,
           }),
         );
-        const order = cipRanks(problem.molecule.structure, problem.centre).order;
+        const lowest = order.at(-1) ?? problem.centre;
+        const lowestBond = normalize(subtract(positionAt(positions, lowest), positionAt(positions, problem.centre)));
+        const lowestDirection = () => viewModel.rotationProperty.value.apply(...lowestBond, [0, 0, 0]);
+        const directionProperty = own(
+          DerivedProperty.deriveAny(
+            [
+              viewModel.rotationProperty,
+              rsA11y.priorityDirectionStringProperty,
+              rsA11y.priorityTiltedStringProperty,
+              rs.clockwiseStringProperty,
+              rs.counterclockwiseStringProperty,
+            ],
+            () =>
+              lowestDirection()[2] <= -Math.cos((RS.AWAY_ANGLE * Math.PI) / 180)
+                ? StringUtils.fillIn(rsA11y.priorityDirectionStringProperty.value, {
+                    direction: (problem.answer === "R"
+                      ? rs.clockwiseStringProperty
+                      : rs.counterclockwiseStringProperty
+                    ).value.toLocaleLowerCase(),
+                  })
+                : rsA11y.priorityTiltedStringProperty.value,
+          ),
+        );
+        const rankingProperty = own(
+          DerivedProperty.deriveAny(
+            [ligandsProperty, directionProperty, a11y.rankedLigandStringProperty],
+            () =>
+              `${order
+                .map((index, rank) =>
+                  StringUtils.fillIn(a11y.rankedLigandStringProperty.value, {
+                    rank: String(rank + 1),
+                    ligand: ligandText(index),
+                  }),
+                )
+                .join(" ")} ${directionProperty.value}`,
+          ),
+        );
         const wedge = new WedgeDashNode(
           viewModel,
           centreProperty,
           new Bounds2(0, 0, SETTINGS.WEDGE_WIDTH, bounds.height),
         );
+        // The drawing appears with the hint, so this describes what the hint adds.
+        wedge.accessibleParagraph = rankingProperty;
         visual.addChild(wedge);
         describeHint(strings.cipHintStringProperty);
-        const orient = stereoButton(manager.getRSStrings().orientLowestStringProperty, () => {
-          const lowest = order.at(-1);
-          if (lowest !== undefined) {
-            const { positions } = problem.molecule;
-            const rotation = viewModel.rotationProperty.value;
-            const bond = normalize(subtract(positionAt(positions, lowest), positionAt(positions, problem.centre)));
-            const direction = rotation.apply(...bond, [0, 0, 0]);
-            viewModel.rotationProperty.value = Rotation3.between(direction, [0, 0, -1]).times(rotation);
-          }
+        const orient = stereoButton(rs.orientLowestStringProperty, () => {
+          viewModel.rotationProperty.value = Rotation3.between(lowestDirection(), [0, 0, -1]).times(
+            viewModel.rotationProperty.value,
+          );
+          orient.addAccessibleResponse(directionProperty);
         });
         hints.addChild(orient);
         own(
@@ -291,26 +349,38 @@ export class ChallengeProblemNode extends VBox {
         energyHint.scale(SETTINGS.CHART_HINT_SCALE);
         hints.addChild(energyHint);
         describeHint(strings.energyHintStringProperty);
-        visual.insertChild(0, stereoText(nameProperty));
+        const name = stereoText(nameProperty);
+        name.accessibleParagraph = nameProperty;
+        visual.insertChild(0, name);
         break;
       }
       case LEVELS.CHAIR: {
         const { preset } = problem;
         const nameProperty = moleculeNameStringProperty(preset.id);
-        visual.addChild(stereoText(nameProperty));
+        const name = stereoText(nameProperty);
+        name.accessibleParagraph = nameProperty;
+        visual.addChild(name);
         const rotation = chairViewRotation();
         for (const chair of ["A", "B"] as const) {
           const { viewer } = addViewer(problem.chairs[chair], answerLabels[chair], rotation);
           const detailsProperty = own(
-            new DerivedProperty(
-              [a11y.positionDescriptionStringProperty, stereo.axialStringProperty, stereo.equatorialStringProperty],
-              (pattern, axial, equatorial) =>
+            DerivedProperty.deriveAny(
+              [
+                a11y.positionDescriptionStringProperty,
+                stereo.axialStringProperty,
+                stereo.equatorialStringProperty,
+                ...GROUP_NAMES.values(),
+              ],
+              () =>
                 preset.subs
                   .map(({ carbon, group, face }) =>
-                    StringUtils.fillIn(pattern, {
+                    StringUtils.fillIn(a11y.positionDescriptionStringProperty.value, {
                       carbon: String(carbon + 1),
-                      group,
-                      position: problem.chairs[chair].axial[slotIndex(carbon, face)] ? axial : equatorial,
+                      group: groupNameStringProperty(group).value,
+                      position: (problem.chairs[chair].axial[slotIndex(carbon, face)]
+                        ? stereo.axialStringProperty
+                        : stereo.equatorialStringProperty
+                      ).value.toLocaleLowerCase(),
                     }),
                   )
                   .join(" "),
@@ -330,7 +400,14 @@ export class ChallengeProblemNode extends VBox {
         }
         describeHint(strings.chairHintStringProperty);
         for (const group of new Set(preset.subs.map((substituent) => substituent.group))) {
-          describeHint(own(new PatternStringProperty(a11y.aValueStringProperty, { group, value: A_VALUES[group] })));
+          describeHint(
+            own(
+              new PatternStringProperty(a11y.aValueStringProperty, {
+                group: groupNameStringProperty(group),
+                value: A_VALUES[group],
+              }),
+            ),
+          );
         }
         break;
       }

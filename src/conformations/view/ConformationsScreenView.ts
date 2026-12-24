@@ -25,7 +25,10 @@ import {
   CONFORMATIONS_SCREEN_SETTINGS as SETTINGS,
 } from "../../StereochemistryConstants.js";
 import type { ConformationsModel } from "../model/ConformationsModel.js";
-import { ConformationsScreenSummaryContent } from "./ConformationsScreenSummaryContent.js";
+import {
+  ConformationsScreenSummaryContent,
+  populationDescriptionProperty,
+} from "./ConformationsScreenSummaryContent.js";
 
 export type ConformationsScreenViewOptions = ScreenViewOptions;
 
@@ -35,9 +38,10 @@ export class ConformationsScreenView extends ScreenView {
     preferences: StereochemistryPreferencesModel,
     providedOptions?: ConformationsScreenViewOptions,
   ) {
+    const populationsProperty = populationDescriptionProperty(model);
     super(
       optionize<ConformationsScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
-        { screenSummaryContent: new ConformationsScreenSummaryContent(model) },
+        { screenSummaryContent: new ConformationsScreenSummaryContent(model, populationsProperty) },
         providedOptions,
       ),
     );
@@ -138,7 +142,8 @@ export class ConformationsScreenView extends ScreenView {
       ...STEREO_SLIDER_OPTIONS,
       constrainValue: Math.round,
       keyboardStep: SETTINGS.SMALL_ANGLE_STEP,
-      shiftKeyboardStep: SETTINGS.LARGE_ANGLE_STEP,
+      shiftKeyboardStep: SETTINGS.FINE_ANGLE_STEP,
+      pageKeyboardStep: SETTINGS.LARGE_ANGLE_STEP,
       accessibleName: a11y.angleNameStringProperty,
       pdomDependencies: [a11y.angleDescriptionStringProperty, model.newmanProperty, ...Object.values(names)],
       pdomCreateAriaValueText: (value) =>
@@ -154,6 +159,7 @@ export class ConformationsScreenView extends ScreenView {
       pdomDependencies: [a11y.temperatureDescriptionStringProperty],
       pdomCreateAriaValueText: (value) =>
         StringUtils.fillIn(a11y.temperatureDescriptionStringProperty, { value: toFixed(value ?? 0, 0) }),
+      pdomCreateContextResponseAlert: () => populationsProperty.value || null,
     });
     const animate = stereoCheckbox(model.animatingProperty, strings.animateStringProperty);
     const populationNames = [strings.antiStringProperty, strings.gaucheStringProperty, strings.gaucheStringProperty];

@@ -16,12 +16,24 @@ import { CHIRALITY_MOLECULES } from "../../common/model/MoleculeLibrary.js";
 import { descriptors, isChiral, kabschAlign, mirrorAtomPermutation } from "../../common/model/Stereocentres.js";
 import { StereoViewModel } from "../../common/model/StereoViewModel.js";
 import { separatedLigandRotation } from "../../common/model/separatedLigandRotation.js";
+import { stericCrowding } from "../../common/model/stericCrowding.js";
 import { distance, normalize, subtract, type Vec3 } from "../../common/model/structure/Geometry.js";
 import { Rotation3 } from "../../common/model/structure/Rotation3.js";
 import { CHIRALITY_SCREEN_SETTINGS as SETTINGS } from "../../StereochemistryConstants.js";
 
 const DEFAULT = "bromochlorofluoromethane";
 type Preset = (typeof CHIRALITY_MOLECULES)[number];
+type MoleculeId = Preset["id"] | "custom";
+/** What a completed superposition leaves out of line. */
+type AlignmentResidual = "none" | "hydrogens" | "groups";
+
+function presetFor(id: MoleculeId): Preset {
+  const preset = CHIRALITY_MOLECULES.find((candidate) => candidate.id === id);
+  if (!preset) {
+    throw new Error("Missing chirality preset");
+  }
+  return preset;
+}
 
 function centered(built: BuiltMolecule): BuiltMolecule {
   const centre: Vec3 = [0, 0, 0];
@@ -88,10 +100,10 @@ function comparison(built: BuiltMolecule, reflected: BuiltMolecule) {
 }
 
 export class ChiralityModel implements TModel {
-  public readonly moleculeProperty = new Property<Preset["id"]>(DEFAULT, {
-    validValues: CHIRALITY_MOLECULES.map(({ id }) => id),
+  public readonly moleculeProperty = new Property<MoleculeId>(DEFAULT, {
+    validValues: [...CHIRALITY_MOLECULES.map(({ id }) => id), "custom"],
   });
-  public readonly builtProperty = new Property(centered(buildMolecule(this.getPreset())));
+  public readonly builtProperty = new Property(centered(buildMolecule(presetFor(DEFAULT))));
   public readonly reflectedProperty = new DerivedProperty([this.builtProperty], mirror);
   public readonly descriptorProperty = new DerivedProperty([this.builtProperty], descriptors);
   public readonly isChiralProperty = new DerivedProperty([this.builtProperty], isChiral);
@@ -106,13 +118,17 @@ export class ChiralityModel implements TModel {
   public readonly originalView = new StereoViewModel(this.builtProperty.value, separatedLigandRotation);
   public readonly mirrorView = new StereoViewModel(this.reflectedProperty.value);
   public readonly alignmentRmsdProperty = new Property<number | null>(null);
-  private readonly _hasAlignmentResidualProperty = new BooleanProperty(false);
-  public readonly hasAlignmentResidualProperty: TReadOnlyProperty<boolean> = this._hasAlignmentResidualProperty;
+  private readonly _alignmentResidualProperty = new Property<AlignmentResidual>("none");
+  public readonly alignmentResidualProperty: TReadOnlyProperty<AlignmentResidual> = this._alignmentResidualProperty;
   private fit: ReturnType<typeof comparison> | null = null;
 
-  private readonly presetListener = () => {
+  private readonly presetListener = (id: MoleculeId) => {
+    // Exchanging groups names the molecule "custom" and keeps the edited geometry.
+    if (id === "custom") {
+      return;
+    }
     this.separate();
-    this.builtProperty.value = centered(buildMolecule(this.getPreset()));
+    this.builtProperty.value = centered(buildMolecule(presetFor(id)));
     this.originalView.pickedAtomProperty.reset();
     this.originalView.hoveredAtomProperty.reset();
     this.originalView.resetView();
@@ -177,26 +193,18 @@ export class ChiralityModel implements TModel {
     this.showMirrorProperty.lazyLink(this.mirrorVisibilityListener);
   }
 
-  private getPreset(): Preset {
-    const preset = CHIRALITY_MOLECULES.find(({ id }) => id === this.moleculeProperty.value);
-    if (!preset) {
-      throw new Error("Missing chirality preset");
-    }
-    return preset;
-  }
-
-  /** Rotate each acyclic branch rigidly into the other's bond direction. */
+  /**
+   * Rotate each acyclic branch rigidly into the other's bond direction, then twist
+   * it about that bond to the least crowded staggered arrangement.
+   */
   private exchangeBranches(centre: number, first: number, second: number): void {
     const built = this.builtProperty.value;
     const graph = adjacency(built.structure);
     const origin = positionAt(built.positions, centre);
-    const positions = built.positions.slice();
     const direction = (atom: number) => normalize(subtract(positionAt(built.positions, atom), origin));
-    for (const [from, to] of [
-      [first, second],
-      [second, first],
-    ] as const) {
-      const rotation = Rotation3.between(direction(from), direction(to));
+    const place = (positions: Float64Array, from: number, to: number, twist: number) => {
+      const target = direction(to);
+      const rotation = Rotation3.aboutAxis(target, twist).times(Rotation3.between(direction(from), target));
       const branch = new Set([centre, from]);
       for (const atom of branch) {
         if (atom !== centre) {
@@ -207,8 +215,22 @@ export class ChiralityModel implements TModel {
           }
         }
       }
+    };
+    let best = built.positions;
+    let leastCrowding = Infinity;
+    for (const firstTwist of SETTINGS.STAGGERED_TWISTS) {
+      for (const secondTwist of SETTINGS.STAGGERED_TWISTS) {
+        const positions = built.positions.slice();
+        place(positions, first, second, firstTwist);
+        place(positions, second, first, secondTwist);
+        const crowding = stericCrowding(built.structure, positions);
+        if (crowding < leastCrowding) {
+          leastCrowding = crowding;
+          best = positions;
+        }
+      }
     }
-    this.builtProperty.value = centered(withPositions(built, positions));
+    this.builtProperty.value = centered(withPositions(built, best));
   }
 
   /** Swap the first two non-H ligands in CIP order, with the lowest ligand as fallback. */
@@ -223,6 +245,7 @@ export class ChiralityModel implements TModel {
     if (first !== undefined && other !== undefined) {
       this.separate();
       this.exchangeBranches(centre, first, other);
+      this.moleculeProperty.value = "custom";
     }
   }
 
@@ -232,14 +255,21 @@ export class ChiralityModel implements TModel {
     this.superimposeProgressProperty.reset();
     this.fit = comparison(this.builtProperty.value, this.reflectedProperty.value);
     this.alignmentRmsdProperty.value = this.fit.rmsd;
-    this._hasAlignmentResidualProperty.value = this.fit.residualAtoms.length > 0;
+    const { atoms } = this.builtProperty.value.structure;
+    const { residualAtoms } = this.fit;
+    this._alignmentResidualProperty.value =
+      residualAtoms.length === 0
+        ? "none"
+        : residualAtoms.every((index) => atoms[index]?.element.symbol === "H")
+          ? "hydrogens"
+          : "groups";
   }
 
   public separate(): void {
     this.fit = null;
     this.superimposeProgressProperty.reset();
     this.alignmentRmsdProperty.reset();
-    this._hasAlignmentResidualProperty.reset();
+    this._alignmentResidualProperty.reset();
   }
 
   public step(dt: number): void {
@@ -253,7 +283,7 @@ export class ChiralityModel implements TModel {
 
   public reset(): void {
     this.moleculeProperty.reset();
-    this.presetListener();
+    this.presetListener(this.moleculeProperty.value);
     this.showStereocentresProperty.reset();
     this.showMirrorProperty.reset();
   }
@@ -266,7 +296,7 @@ export class ChiralityModel implements TModel {
     this.originalView.dispose();
     this.mirrorView.dispose();
     this.alignmentRmsdProperty.dispose();
-    this._hasAlignmentResidualProperty.dispose();
+    this._alignmentResidualProperty.dispose();
     this.completedProperty.dispose();
     this.superimposeProgressProperty.dispose();
     this.showStereocentresProperty.dispose();

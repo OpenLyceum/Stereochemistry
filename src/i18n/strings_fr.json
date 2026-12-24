@@ -111,6 +111,7 @@
     "meso": "({{descriptors}}) — méso",
     "match": "Superposable — achirale",
     "matchAfterRotation": "Achirale. Une rotation autour d’une liaison est nécessaire pour aligner les hydrogènes restants.",
+    "matchAfterBondRotation": "Achirale. Une rotation autour d’une liaison carbone–carbone alignerait les groupes.",
     "mismatch": "Non superposable — chirale",
     "centreMark": "*"
   },
@@ -133,6 +134,7 @@
     "r": "R",
     "s": "S",
     "correct": "Bonne réponse : ({{descriptor}})-{{molecule}}",
+    "correctLacticAcid": "Bonne réponse : acide ({{descriptor}})-lactique",
     "correctCentre": "Bonne réponse : le centre {{index}} est {{descriptor}}.",
     "toward": "Pas tout à fait. La priorité 4 pointe vers vous : inversez le sens.",
     "tryAway": "Pas tout à fait. Orientez la priorité 4 vers l’arrière et suivez 1 → 2 → 3."
@@ -185,6 +187,7 @@
         "separate": "Choisissez Séparer pour replacer l’image miroir à côté de l’original, ou choisissez une autre molécule."
       },
       "currentDetails": "{{molecule}}. {{count}}. {{chirality}}. {{descriptors}} {{result}}",
+      "swapped": "Groupes échangés. {{chirality}}. {{descriptors}}",
       "viewer": "Molécule originale, vue 3D"
     },
     "configuration": {
@@ -193,14 +196,17 @@
         "controlArea": "Choisissez une molécule ou un stéréocentre, orientez la priorité 4 vers l’arrière et répondez R ou S.",
         "interactionHint": "Orientez la priorité 4 vers l’arrière. Suivez les priorités 1, 2 et 3 pour choisir entre R et S.",
         "noCentrePlay": "La zone de jeu montre une molécule en 3D sans stéréocentre.",
-        "noCentreControls": "Choisissez une molécule possédant un stéréocentre pour vous exercer à attribuer R ou S."
+        "noCentreControls": "Choisissez une molécule possédant un stéréocentre pour vous exercer à attribuer R ou S.",
+        "prioritiesHiddenPlay": "Une molécule en 3D et une représentation en coins. Les priorités CIP sont masquées."
       },
       "currentDetails": "{{molecule}}. {{centre}}. {{direction}} {{feedback}}",
       "priorityDirection": "La priorité 4 pointe vers l’arrière. L’ordre 1, 2, 3 suit le {{direction}}.",
+      "priorityAway": "La priorité 4 pointe vers l’arrière.",
       "priorityTilted": "La priorité 4 est inclinée ou pointe vers vous."
     },
     "conformations": {
-      "currentDetails": "{{molecule}} à {{angle}}. {{energy}}.",
+      "currentDetails": "{{molecule}} à {{angle}}. {{energy}}. {{populations}}",
+      "populations": "Populations à {{temperature}} kelvins : anti {{anti}} pour cent, chaque gauche {{gauche}} pour cent.",
       "angleDescription": "{{value}} degrés, {{name}}",
       "angleName": "Angle dièdre",
       "temperatureDescription": "{{value}} kelvins",
@@ -214,7 +220,12 @@
       "energyDescription": "{{value}} kilojoules par mole"
     },
     "cyclohexane": {
-      "currentDetails": "{{preset}}. {{populations}}. {{relative}}.",
+      "currentDetails": "{{preset}}. {{groups}} {{populations}}. {{relative}}.",
+      "groupPosition": "{{group}}, carbone {{index}}, {{face}}, {{position}}.",
+      "groupInFlip": "{{group}}, carbone {{index}}, {{face}}.",
+      "noGroups": "Le cycle n’a pas de substituants.",
+      "groupAdded": "Ajout : {{group}} {{populations}}.",
+      "groupRemoved": "Retrait : {{group}} {{populations}}.",
       "flipped": "Cycle inversé.",
       "nowAxial": "Carbone {{index}}, le groupe {{group}} est maintenant en position axiale.",
       "nowEquatorial": "Carbone {{index}}, le groupe {{group}} est maintenant en position équatoriale.",
@@ -236,7 +247,9 @@
       },
       "currentDetails": "{{prompt}} {{status}} {{feedback}}",
       "projection": "{{choice}} à {{angle}} degrés",
-      "markedCentre": "Stéréocentre marqué : atome {{index}}. {{controls}}",
+      "markedCentre": "Stéréocentre marqué : atome {{index}}. Groupes liés : {{ligands}}. {{controls}}",
+      "ligand": "{{formula}}, {{element}} {{index}}",
+      "rankedLigand": "Priorité {{rank}} : {{ligand}}.",
       "chairDetails": "{{choice}}. {{positions}}",
       "aValue": "{{group}} : valeur A de {{value}} kilojoules par mole.",
       "energyAtAngle": "{{angle}} degrés : {{energy}} kilojoules par mole.",

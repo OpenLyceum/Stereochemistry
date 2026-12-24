@@ -20,7 +20,7 @@ The CIP implementation covers sequence rule 1a, comparing atomic numbers. Start 
 
 Let **v₁** through **v₄** be the vectors from the centre to the four ligands in descending CIP priority. For the nondegenerate tetrahedra in the library, the model evaluates the scalar triple product **v₁ · (v₂ × v₃)**. A negative sign gives R and a positive sign gives S. In the viewer with priority 4 pointing away, clockwise 1 → 2 → 3 gives R and counterclockwise gives S. Graph symmetry is checked when comparing labelled structures so a meso molecule can match its mirror.
 
-In the Chirality screen's superimpose animation, atoms whose best-fit distance from their mirror partner exceeds 0.5 Å are flagged as unmatched.
+In the Chirality screen's superimpose animation, atoms whose best-fit distance from their mirror partner exceeds 0.5 Å are flagged as unmatched. After two groups are exchanged, each moved branch takes the staggered rotation that leaves the molecule least crowded.
 
 ## Newman projections and populations
 
@@ -58,7 +58,7 @@ The boat at 29 kJ/mol is a chart reference. Substituent strain is the sum of the
 |---|---:|---:|---:|---:|---:|---:|---:|
 | A-value, kJ/mol | 0 | 7.3 | 7.5 | 9.2 | 20.5 | 3.9 | 2.2 |
 
-The approximate A-values are based on Eliel and Wilen, and the puckering coordinates follow Cremer and Pople (see References). With **ΔG = G_B − G_A**, the chair population ratio is **K = A/B = exp(ΔG/RT)**, so the fraction in chair A is **K/(1 + K)**. The Cyclohexane screen and the Challenge evaluate the equilibrium at 298.15 K. Challenge population choices are the favoured chair's percentage rounded to the nearest whole percent and two distractors 10 percentage points away.
+The approximate A-values are based on Eliel and Wilen, and the puckering coordinates follow Cremer and Pople (see References). With **ΔG = G_B − G_A**, the chair population ratio is **K = A/B = exp(ΔG/RT)**, so the fraction in chair A is **K/(1 + K)**. The Cyclohexane screen and the Challenge evaluate the equilibrium at 298.15 K. Challenge population choices are the favoured chair's percentage rounded to the nearest whole percent and two distractors, 10 percentage points below and above. The upper one is capped at 100%; when the answer itself is 100%, the distractors are 90% and 80%.
 
 ## Simplifications and assumptions
 

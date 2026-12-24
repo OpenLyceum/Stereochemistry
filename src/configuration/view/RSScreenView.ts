@@ -140,6 +140,13 @@ export class RSScreenView extends ScreenView {
       );
       lines.accessibleParagraph = displayed.join(" ");
     });
+    // The trace states the full ranking, so it is shown only with the priorities.
+    // Its container keeps the hidden panel's space so the other views stay in place.
+    const traceColumn = new VBox({ spacing: LAYOUT.ROW_GAP, children: [traceHeading, tracePanel] });
+    Multilink.multilink([model.showPrioritiesProperty, model.cipProperty], (show, cip) => {
+      traceColumn.visible = show || cip === null;
+      lines.pdomVisible = traceColumn.visible;
+    });
     const work = new HBox({
       align: "top",
       spacing: LAYOUT.GAP,
@@ -149,7 +156,7 @@ export class RSScreenView extends ScreenView {
           children: [viewHeading, new Node({ children: [viewer, graphics] }), direction],
         }),
         new VBox({ spacing: LAYOUT.ROW_GAP, children: [drawingHeading, drawing] }),
-        new VBox({ spacing: LAYOUT.ROW_GAP, children: [traceHeading, tracePanel] }),
+        new Node({ children: [traceColumn] }),
       ],
     });
     work.boundsProperty.link(() => {
@@ -168,10 +175,7 @@ export class RSScreenView extends ScreenView {
     const orient = stereoButton(strings.orientLowestStringProperty, () => model.orientLowestAway());
     const resetView = stereoButton(manager.getStereoA11yStrings().resetViewStringProperty, () => stereo.resetView());
     const nextCentre = stereoButton(strings.nextCentreStringProperty, () => {
-      const centres = model.stereocentresProperty.value;
-      const picked = model.centreProperty.value;
-      const index = picked === null ? -1 : centres.indexOf(picked);
-      model.centreProperty.value = centres[(index + 1) % centres.length] ?? null;
+      model.selectNextCentre();
       this.addAccessibleResponse(readouts.centreTextProperty);
     });
     const r = stereoButton(strings.rStringProperty, () => {

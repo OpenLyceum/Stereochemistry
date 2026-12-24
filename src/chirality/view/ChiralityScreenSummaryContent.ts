@@ -10,9 +10,13 @@ export function chiralityReadouts(model: ChiralityModel) {
   const manager = StringManager.getInstance();
   const strings = manager.getChiralityStrings();
   const names = manager.getMoleculeStrings();
+  const customProperty = manager.getStereoStrings().customStringProperty;
   const nameProperty = DerivedProperty.deriveAny(
-    [model.moleculeProperty, ...Object.values(names)],
-    () => moleculeNameStringProperty(model.moleculeProperty.value).value,
+    [model.moleculeProperty, customProperty, ...Object.values(names)],
+    () => {
+      const id = model.moleculeProperty.value;
+      return id === "custom" ? customProperty.value : moleculeNameStringProperty(id).value;
+    },
   );
   const countProperty = new PatternStringProperty(strings.centreCountStringProperty, {
     count: model.stereocentreCountProperty,
@@ -25,24 +29,28 @@ export function chiralityReadouts(model: ChiralityModel) {
     [
       model.completedProperty,
       model.isChiralProperty,
-      model.hasAlignmentResidualProperty,
+      model.alignmentResidualProperty,
       strings.matchStringProperty,
       strings.matchAfterRotationStringProperty,
+      strings.matchAfterBondRotationStringProperty,
       strings.mismatchStringProperty,
     ],
-    (completed, chiral, residual, match, matchAfterRotation, mismatch) => {
+    (completed, chiral, residual, match, hydrogens, groups, mismatch) => {
       if (!completed) {
         return "";
       }
-      return chiral ? mismatch : residual ? matchAfterRotation : match;
+      return chiral ? mismatch : { none: match, hydrogens, groups }[residual];
     },
   );
   const descriptorProperty = new DerivedProperty(
     [model.descriptorProperty, model.isChiralProperty, strings.descriptorsStringProperty, strings.mesoStringProperty],
     (labels, chiral, ordinary, meso) =>
-      labels.size > 1
+      labels.size > 0
         ? StringUtils.fillIn(chiral ? ordinary : meso, {
-            descriptors: [...labels].map(([index, label]) => `${index + 1}${label}`).join(","),
+            // A single stereocentre needs no locant.
+            descriptors: [...labels]
+              .map(([index, label]) => (labels.size > 1 ? `${index + 1}${label}` : label))
+              .join(","),
           })
         : "",
   );
