@@ -77,6 +77,61 @@ describe("challenge generation", () => {
   });
 });
 
+/** Identify a question by what is shown and what is asked, ignoring its random view. */
+function questionKey(problem: ChallengeProblem): string {
+  switch (problem.level) {
+    case LEVELS.RELATIONSHIP:
+      return `${problem.left.structure.title}`;
+    case LEVELS.NEWMAN:
+      return `${problem.id} ${problem.answer}`;
+    case LEVELS.CHAIR:
+      return problem.preset.id;
+    default:
+      return problem.molecule.structure.title;
+  }
+}
+
+describe("challenge variety", () => {
+  const rounds = (level: (typeof LEVELS)[keyof typeof LEVELS], count: number) => {
+    const random = new Random({ seed: 2026 });
+    return Array.from({ length: count }, () => generateProblems(level, random));
+  };
+
+  it.each(Object.values(LEVELS))("does not repeat a question within a round of level %s", (level) => {
+    for (const problems of rounds(level, 50)) {
+      expect(new Set(problems.map(questionKey)).size).toBe(PROBLEMS_PER_ROUND);
+    }
+  });
+
+  it("favours each chair about half the time for every molecule", () => {
+    const answers = new Map<string, string[]>();
+    for (const problem of rounds(LEVELS.CHAIR, 100).flat()) {
+      if (problem.level === LEVELS.CHAIR) {
+        answers.set(problem.preset.id, [...(answers.get(problem.preset.id) ?? []), problem.answer]);
+      }
+    }
+    expect(answers.size).toBe(6);
+    for (const list of answers.values()) {
+      const share = list.filter((answer) => answer === "A").length / list.length;
+      expect(share).toBeGreaterThan(0.3);
+      expect(share).toBeLessThan(0.7);
+    }
+  });
+
+  it("pairs molecules so that their identity does not give the relationship away", () => {
+    const answers = new Map<string, Set<string>>();
+    for (const problem of rounds(LEVELS.RELATIONSHIP, 200).flat()) {
+      if (problem.level === LEVELS.RELATIONSHIP) {
+        const id = problem.left.structure.title;
+        answers.set(id, (answers.get(id) ?? new Set()).add(problem.answer));
+      }
+    }
+    expect(answers.get("alanine")).toEqual(new Set(["identical", "enantiomers"]));
+    expect(answers.get("threonine")).toEqual(new Set(["identical", "enantiomers", "diastereomers"]));
+    expect(answers.get("2,3-dibromobutane-meso")).toEqual(new Set(["identical", "diastereomers"]));
+  });
+});
+
 describe("challenge scoring", () => {
   it.each([0, 1, 2])("awards 2/1/0 points after %s misses and locks the result", (misses) => {
     const random = new Random({ seed: 54 });
