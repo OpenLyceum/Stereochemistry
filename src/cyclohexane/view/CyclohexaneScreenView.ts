@@ -173,6 +173,7 @@ export class CyclohexaneScreenView extends ScreenView {
       ...STEREO_SLIDER_OPTIONS,
       accessibleName: strings.progressStringProperty,
       keyboardStep: SETTINGS.SLIDER_STEP,
+      shiftKeyboardStep: SETTINGS.SLIDER_STEP,
       startDrag: () => {
         model.flippingProperty.value = false;
       },
